@@ -1,0 +1,60 @@
+# Default profile is a local preview fallback only.
+# Embedded H2 in PostgreSQL compatibility mode is NOT a substitute for the
+# required PostgreSQL operational store. ClickHouse stays disabled until
+# configured. Use Spring profile "postgres" for the real transactional database.
+
+server:
+  address: 127.0.0.1
+  port: ${PORT:${SERVER_PORT:43873}}
+
+spring:
+  application:
+    name: fastfood-network
+  task:
+    scheduling:
+      pool:
+        size: 2
+  datasource:
+    url: jdbc:h2:mem:fastfood;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  h2:
+    console:
+      enabled: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    fail-on-missing-locations: false
+  sql:
+    init:
+      mode: never
+
+fastfood:
+  timezone: Europe/Moscow
+  preview:
+    embedded-h2: true
+  analytics:
+    target-lag-seconds: 5
+    poll-interval-ms: 1000
+  clickhouse:
+    enabled: ${FASTFOOD_CLICKHOUSE_ENABLED:false}
+    url: ${CLICKHOUSE_JDBC_URL:${CLICKHOUSE_URL:}}
+    username: ${CLICKHOUSE_USER:}
+    password: ${CLICKHOUSE_PASSWORD:}
+    connect-timeout-ms: ${CLICKHOUSE_CONNECT_TIMEOUT_MS:1000}
+    socket-timeout-ms: ${CLICKHOUSE_SOCKET_TIMEOUT_MS:3000}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  level:
+    root: INFO
+    ru.fastfood: INFO

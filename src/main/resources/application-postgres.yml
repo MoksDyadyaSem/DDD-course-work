@@ -1,0 +1,26 @@
+# Real operational database. Activate with SPRING_PROFILES_ACTIVE=postgres.
+# Required: JDBC_URL or DATABASE_URL. Optional overrides: DB_USER, DB_PASSWORD.
+# Platform URLs of the form postgres:// or postgresql:// are converted to JDBC.
+# This profile never falls back to embedded H2.
+
+spring:
+  datasource:
+    url: ${FASTFOOD_RESOLVED_JDBC_URL}
+    username: ${FASTFOOD_RESOLVED_DB_USER:}
+    password: ${FASTFOOD_RESOLVED_DB_PASSWORD:}
+    driver-class-name: org.postgresql.Driver
+  h2:
+    console:
+      enabled: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    fail-on-missing-locations: false
+
+fastfood:
+  timezone: Europe/Moscow
+  preview:
+    embedded-h2: false
+  analytics:
+    target-lag-seconds: 5
+    poll-interval-ms: 1000

@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FastFood Network — диспетчерская</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">К содержанию</a>
+  <div class="app">
+    <aside class="sidebar" id="sidebar" aria-label="Основная навигация">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8">
+            <rect x="3.5" y="7" width="17" height="12" rx="2.5"></rect>
+            <path d="M7 7V5.8A2.8 2.8 0 0 1 9.8 3h4.4A2.8 2.8 0 0 1 17 5.8V7"></path>
+            <path d="M8 12h8"></path>
+          </svg>
+        </div>
+        <div class="brand-name">
+          FastFood Network
+          <span class="brand-sub">Диспетчерская ресторана</span>
+        </div>
+      </div>
+      <nav class="nav" id="side-nav">
+        <a href="#overview" data-route="overview">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"></rect><rect x="13" y="3" width="8" height="5" rx="1.5"></rect><rect x="13" y="10" width="8" height="11" rx="1.5"></rect><rect x="3" y="13" width="8" height="8" rx="1.5"></rect></svg>
+          Обзор
+        </a>
+        <a href="#purchasing" data-route="purchasing">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16l-1.4 11.2A2 2 0 0 1 16.6 20H7.4a2 2 0 0 1-2-1.8L4 7Z"></path><path d="M8 7V5.5A2.5 2.5 0 0 1 10.5 3h3A2.5 2.5 0 0 1 16 5.5V7"></path></svg>
+          Закупки
+        </a>
+        <a href="#inventory" data-route="inventory">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8.5 12 4l8 4.5v9L12 22 4 17.5v-9Z"></path><path d="M12 12v10"></path><path d="M4 8.5 12 13l8-4.5"></path></svg>
+          Склад
+        </a>
+        <a href="#orders" data-route="orders">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 4h10v16H7z"></path><path d="M9 8h6M9 12h6M9 16h4"></path></svg>
+          Заказы
+        </a>
+        <a href="#analytics" data-route="analytics">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 19V5"></path><path d="M4 19h16"></path><path d="M8 15v-4"></path><path d="M12 15V8"></path><path d="M16 15v-7"></path></svg>
+          Аналитика
+        </a>
+      </nav>
+      <div class="sidebar-foot">
+        Роли смены: менеджер, кладовщик, кассир, повар. Оплата в модели не ведётся.
+      </div>
+    </aside>
+
+    <button class="overlay" id="nav-overlay" type="button" aria-label="Закрыть меню" aria-hidden="true" tabindex="-1"></button>
+
+    <div class="workspace">
+      <header class="topbar">
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Открыть меню">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+        </button>
+        <div class="page-heading">
+          <p class="page-kicker" id="page-kicker">Смена</p>
+          <h1 class="page-title" id="page-title">Обзор</h1>
+        </div>
+        <div class="topbar-meta">
+          <span class="chip" id="clock-chip" title="Часы ресторана Europe/Moscow">
+            <span id="clock-value">Часы недоступны</span>
+          </span>
+          <span class="chip" id="conn-chip" data-state="loading">
+            <span class="chip-dot" aria-hidden="true"></span>
+            <span id="conn-label">Данные загружаются</span>
+          </span>
+          <button class="btn btn-ghost" id="btn-refresh" type="button">Обновить</button>
+        </div>
+      </header>
+
+      <main class="main" id="main">
+        <div class="banner" id="status-banner" data-kind="loading" role="status" aria-live="polite">
+          <div>
+            <strong id="status-title">Данные загружаются</strong>
+            <p id="status-text">Операционные сведения запрашиваются у сервера приложения.</p>
+          </div>
+        </div>
+
+        <section class="view" id="view-overview" data-view="overview">
+          <div class="role-row" aria-label="Роли на смене">
+            <span class="role-chip">Менеджер</span>
+            <span class="role-chip">Кладовщик</span>
+            <span class="role-chip">Кассир</span>
+            <span class="role-chip">Повар</span>
+          </div>
+          <div class="grid-metrics">
+            <article class="metric">
+              <p class="metric-label">Открытые закупки</p>
+              <p class="metric-value" id="metric-purchases">—</p>
+              <p class="metric-hint">Черновики, отправка и незакрытые поставки</p>
+            </article>
+            <article class="metric">
+              <p class="metric-label">Партии на складе</p>
+              <p class="metric-value" id="metric-batches">—</p>
+              <p class="metric-hint">Несписанные партии с остатком</p>
+            </article>
+            <article class="metric">
+              <p class="metric-label">Активные заказы</p>
+              <p class="metric-value" id="metric-orders">—</p>
+              <p class="metric-hint">Черновик, кухня и заказы к выдаче</p>
+            </article>
+            <article class="metric">
+              <p class="metric-label">Критический остаток</p>
+              <p class="metric-value" id="metric-critical">—</p>
+              <p class="metric-hint">Позиции ниже порога, закупка только по решению менеджера</p>
+            </article>
+          </div>
+
+          <div class="card" style="margin-bottom:14px">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Синхронизация аналитики</h2>
+                <p class="card-note">PostgreSQL хранит выдачу. ClickHouse питает отчёт. Ожидающие и ошибочные строки outbox не отменяют выдачу.</p>
+              </div>
+            </div>
+            <dl class="sync-row">
+              <div class="sync-item"><dt>ClickHouse</dt><dd id="sync-ch">Данные загружаются</dd></div>
+              <div class="sync-item"><dt>Ожидают отправки</dt><dd id="sync-pending">Данные загружаются</dd></div>
+              <div class="sync-item"><dt>Ошибки доставки</dt><dd id="sync-failed">Данные загружаются</dd></div>
+            </dl>
+          </div>
+
+          <div class="layout-2">
+            <div class="stack">
+              <article class="card">
+                <div class="card-head">
+                  <div>
+                    <h2 class="card-title">Открытые закупки</h2>
+                    <p class="card-note">Заказы поставщикам и незакрытые поставки.</p>
+                  </div>
+                  <a class="btn btn-ghost" href="#purchasing">К закупкам</a>
+                </div>
+                <div id="overview-purchases"></div>
+              </article>
+              <article class="card">
+                <div class="card-head">
+                  <div>
+                    <h2 class="card-title">Склад по партиям</h2>
+                    <p class="card-note">Ближайший срок сверху. Просрочка в расход не входит.</p>
+                  </div>
+                  <a class="btn btn-ghost" href="#inventory">К складу</a>
+                </div>
+                <div id="overview-batches"></div>
+              </article>
+            </div>
+            <div class="stack">
+              <article class="card">
+                <div class="card-head">
+                  <div>
+                    <h2 class="card-title">Активные заказы</h2>
+                    <p class="card-note">Отмена допустима только в черновике и после передачи на кухню.</p>
+                  </div>
+                  <a class="btn btn-ghost" href="#orders">К заказам</a>
+                </div>
+                <div id="overview-orders"></div>
+              </article>
+              <article class="card">
+                <div class="card-head">
+                  <div>
+                    <h2 class="card-title">Выданные заказы</h2>
+                    <p class="card-note">Количество и сумма за дату ресторана. Источник — ClickHouse.</p>
+                  </div>
+                  <a class="btn btn-ghost" href="#analytics">К отчёту</a>
+                </div>
+                <div id="overview-analytics"></div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="view-purchasing" data-view="purchasing" hidden>
+          <ol class="flow" aria-label="Ход закупки и приёмки">
+            <li><span class="step-num">1</span>Черновик</li>
+            <li><span class="step-num">2</span>Отправка</li>
+            <li><span class="step-num">3</span>Ответ поставщика</li>
+            <li><span class="step-num">4</span>Отгрузка и прибытие</li>
+            <li><span class="step-num">5</span>Проверка</li>
+            <li><span class="step-num">6</span>Приём или возврат</li>
+          </ol>
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Заказы поставщикам и поставки</h2>
+                <p class="card-note">Менеджер создаёт и отправляет заказ, записывает ответ и запрашивает возврат. Кладовщик отмечает отгрузку, прибытие, проверку, приёмку и подтверждение возврата. Номер закупки выдаёт база, он может быть не подряд.</p>
+              </div>
+              <button class="btn btn-accent" type="button" data-action="open-supply-create" disabled>Создать закупку</button>
+            </div>
+            <p class="hint-disabled" id="purchasing-action-hint">Действия станут доступны после загрузки справочников.</p>
+            <div id="purchasing-list"></div>
+          </div>
+        </section>
+
+        <section class="view" id="view-inventory" data-view="inventory" hidden>
+          <ol class="flow" aria-label="Складской контур">
+            <li><span class="step-num">1</span>Партии и сроки</li>
+            <li><span class="step-num">2</span>Расход FEFO</li>
+            <li><span class="step-num">3</span>Списание просрочки</li>
+            <li><span class="step-num">4</span>Подсчёт и корректировка</li>
+            <li><span class="step-num">5</span>Критический остаток</li>
+          </ol>
+          <div class="layout-2">
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Запасы по партиям</h2>
+                  <p class="card-note">Срок годности включительно по дате ресторана. FEFO считает сервер.</p>
+                </div>
+              </div>
+              <div class="toolbar" style="margin-bottom:12px">
+                <button class="btn" type="button" data-action="open-consume" disabled>Зарегистрировать расход</button>
+                <button class="btn btn-ghost" type="button" data-action="writeoff" disabled>Списать просрочку</button>
+                <button class="btn btn-ghost" type="button" data-action="open-count" disabled>Зафиксировать подсчёт</button>
+                <button class="btn btn-ghost" type="button" data-action="open-adjust" disabled>Скорректировать остаток</button>
+              </div>
+              <p class="hint-disabled" id="inventory-action-hint">Складские операции станут доступны после загрузки остатков.</p>
+              <div id="inventory-stock"></div>
+            </article>
+            <div class="stack">
+              <article class="card">
+                <div class="card-head">
+                  <div>
+                    <h2 class="card-title">Критический остаток</h2>
+                    <p class="card-note">Сигнал для менеджера. Заказ поставщику сам не создаётся.</p>
+                  </div>
+                </div>
+                <div id="inventory-critical"></div>
+                <div class="toolbar" style="margin-top:12px">
+                  <button class="btn btn-accent" type="button" data-action="manager-supply" disabled>Создать закупку по решению менеджера</button>
+                </div>
+              </article>
+              <article class="card">
+                <h2 class="card-title">Правила склада</h2>
+                <p class="card-note">Расход положителен и не превышает пригодный запас. Нехватка отклоняется целиком. Подсчёт остаток не меняет. Устаревшая корректировка отклоняется.</p>
+                <p class="card-note" id="last-count-note">Подсчёт ещё не записан в этой смене.</p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="view-orders" data-view="orders" hidden>
+          <ol class="flow" aria-label="Жизненный цикл заказа посетителя">
+            <li><span class="step-num">1</span>Черновик и позиции</li>
+            <li><span class="step-num">2</span>Передача на кухню</li>
+            <li><span class="step-num">3</span>Начало приготовления</li>
+            <li><span class="step-num">4</span>Готовность позиций</li>
+            <li><span class="step-num">5</span>Выдача</li>
+          </ol>
+          <div class="card" style="margin-bottom:14px">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Заказы посетителей</h2>
+                <p class="card-note">Кассир меняет состав только в черновике. Название и цена хранятся снимком.</p>
+              </div>
+              <button class="btn btn-accent" type="button" data-action="create-order" disabled>Создать черновик</button>
+            </div>
+            <p class="hint-disabled" id="orders-action-hint">Операции с заказами станут доступны после загрузки меню.</p>
+            <div id="orders-list"></div>
+          </div>
+          <div class="card" style="margin-bottom:14px">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Кухонная доска</h2>
+                <p class="card-note">Повар начинает приготовление и отмечает каждую позицию. Заказ готов только когда готовы все позиции.</p>
+              </div>
+            </div>
+            <div class="kitchen">
+              <div class="kitchen-col"><h3>Переданы на кухню</h3><div id="kitchen-placed"></div></div>
+              <div class="kitchen-col"><h3>Готовятся</h3><div id="kitchen-cooking"></div></div>
+              <div class="kitchen-col"><h3>К выдаче</h3><div id="kitchen-ready"></div></div>
+            </div>
+          </div>
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">История заказов</h2>
+                <p class="card-note">Выданные и отменённые заказы. История читается из операционных данных.</p>
+              </div>
+            </div>
+            <div id="orders-history"></div>
+          </article>
+        </section>
+
+        <section class="view" id="view-analytics" data-view="analytics" hidden>
+          <div class="card" style="margin-bottom:14px">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Отчёт по выданным заказам</h2>
+                <p class="card-note">Источник — ClickHouse. Период включительный по дате ресторана. Отменённые заказы не входят.</p>
+              </div>
+            </div>
+            <form id="analytics-form" class="form-grid">
+              <div class="field">
+                <label for="analytics-from">Дата начала</label>
+                <input id="analytics-from" name="from" type="date" required>
+                <span class="field-hint">Выберите дату в календаре</span>
+              </div>
+              <div class="field">
+                <label for="analytics-to">Дата окончания</label>
+                <input id="analytics-to" name="to" type="date" required>
+                <span class="field-hint">Выберите дату в календаре</span>
+              </div>
+              <div class="field field-span toolbar">
+                <button class="btn btn-accent" id="analytics-submit" type="submit" disabled>Показать отчёт</button>
+              </div>
+            </form>
+            <p class="hint-disabled" id="analytics-action-hint">Запрос отчёта станет доступен после подключения.</p>
+            <div class="analytics-result">
+              <article class="metric">
+                <p class="metric-label">Количество выданных заказов</p>
+                <p class="metric-value" id="analytics-count">—</p>
+              </article>
+              <article class="metric">
+                <p class="metric-label" id="analytics-amount-caption">Сумма выданных заказов</p>
+                <p class="metric-value" id="analytics-amount">—</p>
+              </article>
+            </div>
+            <div class="note-box note-box-info">Показатель называется суммой выданных заказов. Оплата в модели не ведётся.</div>
+            <div id="analytics-state" style="margin-top:12px"></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Состояние синхронизации</h2>
+                <p class="card-note">Повторная доставка уже учтённого заказа не увеличивает отчёт.</p>
+              </div>
+              <button class="btn" type="button" id="sync-retry" data-action="sync-retry" disabled>Повторить доставку</button>
+            </div>
+            <dl class="sync-row">
+              <div class="sync-item"><dt>ClickHouse</dt><dd id="sync-ch-analytics">Данные загружаются</dd></div>
+              <div class="sync-item"><dt>Ожидают / ошибки</dt><dd id="sync-pending-analytics">Данные загружаются</dd></div>
+              <div class="sync-item"><dt>Отправлено</dt><dd id="sync-sent-analytics">Данные загружаются</dd></div>
+            </dl>
+          </div>
+        </section>
+      </main>
+
+      <nav class="mobile-nav" id="mobile-nav" aria-label="Мобильная навигация">
+        <a href="#overview" data-route="overview">Обзор</a>
+        <a href="#purchasing" data-route="purchasing">Закупки</a>
+        <a href="#inventory" data-route="inventory">Склад</a>
+        <a href="#orders" data-route="orders">Заказы</a>
+        <a href="#analytics" data-route="analytics">Аналитика</a>
+      </nav>
+    </div>
+  </div>
+
+  <dialog class="dialog" id="dialog-supply-create" aria-labelledby="dialog-supply-create-title">
+    <form class="dialog-body" id="form-supply-create">
+      <h2 id="dialog-supply-create-title">Создать закупку</h2>
+      <p class="card-note">Черновик может быть пустым. Отправка пустого черновика будет отклонена сервером.</p>
+      <div class="field" style="margin-top:12px">
+        <label for="supply-supplier">Поставщик</label>
+        <select id="supply-supplier" name="supplierId" required></select>
+      </div>
+      <div class="line-editor" id="supply-lines"></div>
+      <div class="toolbar" style="margin-top:8px">
+        <button class="btn btn-ghost" type="button" id="supply-add-line">Добавить продукт</button>
+      </div>
+      <p class="hint-disabled" id="dialog-supply-status"></p>
+      <div class="dialog-actions">
+        <button class="btn btn-ghost" type="button" data-close="dialog-supply-create">Закрыть</button>
+        <button class="btn btn-accent" type="submit">Создать черновик</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog" id="dialog-supply-lines" aria-labelledby="dialog-supply-lines-title">
+    <form class="dialog-body" id="form-supply-lines">
+      <h2 id="dialog-supply-lines-title">Состав черновика</h2>
+      <input type="hidden" id="supply-lines-id">
+      <div class="line-editor" id="supply-edit-lines"></div>
+      <div class="toolbar" style="margin-top:8px">
+        <button class="btn btn-ghost" type="button" id="supply-edit-add-line">Добавить продукт</button>
+      </div>
+      <p class="hint-disabled" id="dialog-supply-lines-status"></p>
+      <div class="dialog-actions">
+        <button class="btn btn-ghost" type="button" data-close="dialog-supply-lines">Закрыть</button>
+        <button class="btn" type="submit">Сохранить состав</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog" id="dialog-supplier-response" aria-labelledby="dialog-supplier-response-title">
+    <form class="dialog-body" id="form-supplier-response">
+      <h2 id="dialog-supplier-response-title">Ответ поставщика</h2>
+      <input type="hidden" id="supplier-order-id">
+      <div class="field" style="margin-top:12px">
+        <label for="supplier-decision">Решение</label>
+        <select id="supplier-decision" required>
+          <option value="CONFIRMED">Подтвердить</option>
+          <option value="REJECTED">Отказать</option>
+        </select>
+      </div>
+      <div class="field" style="margin-top:12px">
+        <label for="supplier-comment">Комментарий</label>
+        <input id="supplier-comment" maxlength="500">
+      </div>
+      <p class="hint-disabled" id="dialog-response-status"></p>
+      <div class="dialog-actions">
+        <button class="btn btn-ghost" type="button" data-close="dialog-supplier-response">Закрыть</button>
+        <button class="btn" type="submit">Записать ответ</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog" id="dialog-check" aria-labelledby="dialog-check-title">
+    <form class="dialog-body" id="form-check">
+      <h2 id="dialog-check-title">Проверка поставки</h2>
+      <p class="card-note">Проверяется вся поставка. При положительном результате срок нужен для каждой линии.</p>
+      <input type="hidden" id="check-supply-id">
+      <div class="field" style="margin-top:12px">
+        <label for="check-passed">Результат</label>
+        <select id="check-passed" required>
+          <option value="true">Продукция соответствует</option>
+          <option value="false">Есть брак</option>
+        </select>
+      </div>
+      <div class="field" style="margin-top:12px">
+        <label for="check-note">Замечание</label>
+        <input id="check-note" maxlength="500">
+      </div>
+      <div class="line-editor" id="check-lines"></div>
+      <p class="hint-disabled" id="dialog-check-status"></p>
+      <div class="dialog-actions">
+        <button class="btn btn-ghost" type="button" data-close="dialog-check">Закрыть</button>
+        <button class="btn" type="submit">Записать проверку</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog" id="dialog-consume" aria-labelledby="dialog-consume-title">
+    <form class="dialog-body" id="form-consume">
+      <h2 id="dialog-consume-title">Расход по FEFO</h2>
+      <p class="card-note">При нехватке сервер отклонит операцию целиком и вернёт сообщение.</p>
+      <div class="form-grid" style="margin-top:12px">
+        <div class="field">
+          <label for="consume-product">Продукт</label>
+          <select id="consume-product" required></select>
+        </div>
+        <div class="field">
+          <label for="consume-qty">Количество</label>
+          <input id="consume-qty" type="number" min="0.001" step="0.001" required>
+        </div>
+        <div class="field field-span">
+          <label for="consume-reason">Основание</label>
+          <input id="consume-reason" maxlength="200">
+        </div>
+      </div>
+      <p class="hint-disabled" id="dialog-consume-status"></p>
+      <div class="dialog-actions">
+        <button class="btn btn-ghost" type="button" data-close="dialog-consume">Закрыть</button>
+        <button class="btn" type="submit">Списать расход</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog" id="dialog-count" aria-labelledby="dialog-count-title">
+    <form class="dialog-body" id="form-count">
+      <h2 id="dialog-count-title">Подсчёт всех несписанных партий</h2>
+      <p class="card-note">Подсчёт не меняет остаток. Нужно указать факт по каждой несписанной партии продукта.</p>
+      <div class="field" style="margin-top:12px">
+        <label for="count-product">Продукт</label>
+        <select id="count-product" required></select>
+      </div>
+      <div class="line-editor" id="count-lines"></div>
+      <p class="hint-disabled" id="dialog-count-status"></p>
+      <div class="dialog-actions">
+        <button class="btn btn-ghost" type="button" data-close="dialog-count">Закрыть</button>
+        <button class="btn" type="submit">Записать подсчёт</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog" id="dialog-adjust" aria-labelledby="dialog-adjust-title">
+    <form class="dialog-body" id="form-adjust">
+      <h2 id="dialog-adjust-title">Корректировка по подсчёту</h2>
+      <p class="card-note">Если после подсчёта запас менялся, сервер вернёт отказ по устаревшей версии.</p>
+      <div class="field" style="margin-top:12px">
+        <label for="adjust-count-id">Номер подсчёта</label>
+        <input id="adjust-count-id" type="number" min="1" step="1" required>
+      </div>
+      <p class="hint-disabled" id="dialog-adjust-status"></p>
+      <div class="dialog-actions">
+        <button class="btn btn-ghost" type="button" data-close="dialog-adjust">Закрыть</button>
+        <button class="btn" type="submit">Применить корректировку</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog" id="dialog-order-item" aria-labelledby="dialog-order-item-title">
+    <form class="dialog-body" id="form-order-item">
+      <h2 id="dialog-order-item-title">Позиция черновика</h2>
+      <input type="hidden" id="order-item-order-id">
+      <input type="hidden" id="order-item-id">
+      <div class="form-grid" style="margin-top:12px">
+        <div class="field" id="order-dish-field">
+          <label for="order-dish">Блюдо</label>
+          <select id="order-dish"></select>
+        </div>
+        <div class="field">
+          <label for="order-qty">Количество</label>
+          <input id="order-qty" type="number" min="1" step="1" required>
+        </div>
+      </div>
+      <p class="hint-disabled" id="dialog-order-item-status"></p>
+      <div class="dialog-actions">
+        <button class="btn btn-ghost" type="button" data-close="dialog-order-item">Закрыть</button>
+        <button class="btn" type="submit">Сохранить позицию</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/api.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/events.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
