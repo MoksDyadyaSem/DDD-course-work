@@ -3,12 +3,15 @@
   "use strict";
 
   var ROUTES = {
-    overview: { title: "Обзор", kicker: "Смена" },
-    purchasing: { title: "Закупки", kicker: "Закупка и приёмка" },
-    inventory: { title: "Склад", kicker: "Партии и сроки" },
-    orders: { title: "Заказы", kicker: "Кухня и выдача" },
-    analytics: { title: "Аналитика", kicker: "Выданные заказы" }
+    overview: { title: "Обзор" },
+    purchasing: { title: "Закупки" },
+    inventory: { title: "Склад" },
+    orders: { title: "Заказы" },
+    analytics: { title: "Аналитика" }
   };
+
+  var openOrders = new Set();
+  var numbers = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 });
 
   var STATUS_RU = {
     DRAFT: "Черновик",
@@ -146,7 +149,6 @@
   function renderRoute(route) {
     var meta = ROUTES[route] || ROUTES.overview;
     setText("page-title", meta.title);
-    setText("page-kicker", meta.kicker);
     document.querySelectorAll("[data-view]").forEach(function (view) {
       view.hidden = view.getAttribute("data-view") !== route;
     });
@@ -227,11 +229,10 @@
 
   function renderActions(state) {
     var ready = state.connection === "ok";
-    setEnabled("[data-action='open-supply-create'], [data-action='open-consume'], [data-action='writeoff'], [data-action='open-count'], [data-action='open-adjust'], [data-action='manager-supply'], [data-action='create-order'], #analytics-submit, #sync-retry", ready);
+    setEnabled("[data-action='open-supply-create'], [data-action='open-consume'], [data-action='writeoff'], [data-action='open-count'], [data-action='open-adjust'], [data-action='manager-supply'], [data-action='create-order'], #sync-retry", ready);
+    setEnabled("#analytics-submit", ready && !state.analyticsLoading);
     setText("purchasing-action-hint", ready ? "Команды уходят на сервер. Успех только после ответа API." : "Действия недоступны, пока нет данных сервера.");
     setText("inventory-action-hint", ready ? "Складские команды выполняет сервер, включая FEFO." : "Складские операции недоступны, пока нет данных сервера.");
-    setText("orders-action-hint", ready ? "Недопустимый переход сервер отклонит с сообщением." : "Операции с заказами недоступны, пока нет данных сервера.");
-    setText("analytics-action-hint", ready ? "Отчёт читается из ClickHouse за выбранные даты." : "Запрос отчёта недоступен, пока нет связи.");
   }
 
   function renderSync(state) {
@@ -253,8 +254,13 @@
     setText("sync-pending", pending);
     setText("sync-failed", failed);
     setText("sync-ch-analytics", ch);
-    setText("sync-pending-analytics", pending + " / " + failed);
-    setText("sync-sent-analytics", sent);
+    var known = state.connection === "ok" && state.sync;
+    setText("sync-pending-analytics", known ? pending : "—");
+    setText("sync-failed-analytics", known ? failed : "—");
+    setText("sync-sent-analytics", known ? sent : "—");
+    var analyticsStatus = $("sync-ch-analytics");
+    if (known) analyticsStatus.dataset.available = String(state.sync.clickhouseAvailable);
+    else delete analyticsStatus.dataset.available;
   }
 
   function openSupplies(supplies) {
@@ -521,101 +527,132 @@
     return box;
   }
 
-  function renderOrderCard(order, enabled, withItems) {
-    var card = document.createElement("article");
-    card.className = "order-card";
-    var title = document.createElement("h3");
-    title.textContent = "Заказ " + text(order.id);
-    card.appendChild(title);
-    card.appendChild(badge(order.status));
-    var sum = document.createElement("p");
-    sum.textContent = "Сумма заказа: " + text(order.totalAmount);
-    card.appendChild(sum);
-    if (withItems) {
-      (order.items || []).forEach(function (item) {
-        var line = document.createElement("p");
-        line.textContent = text(item.dishName) + " × " + text(item.quantity) + (item.prepared ? " · готово" : "");
-        card.appendChild(line);
-        if (order.status === "DRAFT") {
-          card.appendChild(button("Изменить", "open-edit-item", { id: order.id, itemId: item.id, qty: item.quantity }, enabled));
-          card.appendChild(button("Удалить", "delete-item", { id: order.id, itemId: item.id }, enabled));
-        }
-        if (order.status === "COOKING" && !item.prepared) {
-          card.appendChild(button("Отметить готовым", "prepare-item", { id: order.id, itemId: item.id }, enabled));
-        }
-      });
+  function renderOrderItem(order, item, enabled) {
+    var row = document.createElement("li");
+    row.className = "order-item";
+    var name = document.createElement("span");
+    name.textContent = text(item.dishName) + " × " + text(item.quantity) + (item.prepared ? " · готово" : "");
+    row.appendChild(name);
+    if (order.status === "DRAFT") {
+      row.appendChild(button("Изменить", "open-edit-item", { id: order.id, itemId: item.id, qty: item.quantity }, enabled));
+      row.appendChild(button("Удалить", "delete-item", { id: order.id, itemId: item.id }, enabled));
     }
-    card.appendChild(orderActions(order, enabled));
-    return card;
+    if (order.status === "COOKING" && !item.prepared) {
+      row.appendChild(button("Отметить готовым", "prepare-item", { id: order.id, itemId: item.id }, enabled));
+    }
+    return row;
   }
 
-  function renderOrders(state) {
-    var listHost = $("orders-list");
-    clear(listHost);
-    var wait = sectionState(state, "orders");
-    if (wait) listHost.appendChild(panel(wait.title, wait.message));
-    else if (!(state.data.orders || []).length) listHost.appendChild(panel("Заказов нет", "Создайте черновик, чтобы начать оформление."));
-    else (state.data.orders || []).forEach(function (order) {
-      listHost.appendChild(renderOrderCard(order, state.connection === "ok", true));
-    });
+  function renderOrderRow(order, enabled, kitchenOrder) {
+    var items = order.items || [];
+    var row = document.createElement("details");
+    row.className = "order-row";
+    row.dataset.orderId = String(order.id);
+    row.open = openOrders.has(row.dataset.orderId);
 
-    fillKitchen("kitchen-placed", state, state.data.kitchen, "PLACED");
-    fillKitchen("kitchen-cooking", state, state.data.kitchen, "COOKING");
-    var readyHost = $("kitchen-ready");
-    clear(readyHost);
-    var readyWait = sectionState(state, "ready");
-    if (readyWait) readyHost.appendChild(panel(readyWait.title, readyWait.message));
-    else if (!(state.data.ready || []).length) readyHost.appendChild(panel("Пусто", "Готовых к выдаче заказов нет."));
-    else (state.data.ready || []).forEach(function (order) {
-      readyHost.appendChild(renderOrderCard(order, state.connection === "ok", true));
-    });
+    var summary = document.createElement("summary");
+    summary.className = "order-summary";
+    var number = document.createElement("strong");
+    number.className = "order-number";
+    number.textContent = "№ " + text(order.id);
+    summary.appendChild(number);
 
-    var historyHost = $("orders-history");
-    clear(historyHost);
-    var historyWait = sectionState(state, "history");
-    if (historyWait) historyHost.appendChild(panel(historyWait.title, historyWait.message));
-    else if (!(state.data.history || []).length) historyHost.appendChild(panel("История пуста", "Выданных и отменённых заказов пока нет."));
-    else (state.data.history || []).forEach(function (order) {
-      historyHost.appendChild(renderOrderCard(order, false, true));
-    });
+    var brief = document.createElement("span");
+    brief.className = "order-brief";
+    var preview = document.createElement("span");
+    preview.className = "order-preview";
+    preview.textContent = items.slice(0, 2).map(function (item) {
+      return text(item.dishName) + (item.quantity > 1 ? " × " + item.quantity : "");
+    }).join(", ") || "Без позиций";
+    if (items.length > 2) preview.textContent += " и ещё " + (items.length - 2);
+    brief.appendChild(preview);
+
+    var progress = document.createElement("span");
+    progress.className = "order-progress";
+    if (kitchenOrder) {
+      var prepared = items.filter(function (item) { return item.prepared; }).length;
+      progress.textContent = "Готовность: " + prepared + " из " + items.length;
+    } else {
+      progress.textContent = order.status === "CANCELLED" ? "Отменён" : statusLabel(order.status);
+    }
+    brief.appendChild(progress);
+    summary.appendChild(brief);
+    row.appendChild(summary);
+
+    var details = document.createElement("div");
+    details.className = "order-details";
+    if (items.length) {
+      var list = document.createElement("ul");
+      list.className = "order-items";
+      items.forEach(function (item) { list.appendChild(renderOrderItem(order, item, enabled)); });
+      details.appendChild(list);
+    }
+    var total = document.createElement("p");
+    total.className = "order-total";
+    total.textContent = "Сумма заказа: " + numbers.format(order.totalAmount) + " ₽";
+    details.appendChild(total);
+    details.appendChild(orderActions(order, enabled));
+    row.appendChild(details);
+    return row;
   }
 
-  function fillKitchen(id, state, list, status) {
+  function fillOrderGroup(id, state, resource, orders, emptyText, kitchenOrder) {
     var host = $(id);
     clear(host);
-    var wait = sectionState(state, "kitchen");
-    if (wait) {
-      host.appendChild(panel(wait.title, wait.message));
-      return;
-    }
-    var orders = (list || []).filter(function (item) { return item.status === status; });
-    if (!orders.length) {
-      host.appendChild(panel("Пусто", "В этой колонке сейчас нет заказов."));
+    var wait = sectionState(state, resource);
+    if (kitchenOrder) setText(id + "-count", wait ? "" : orders.length);
+    if (wait || !orders.length) {
+      var message = document.createElement("p");
+      message.className = "order-empty";
+      message.textContent = wait ? wait.title + ". " + wait.message : emptyText;
+      host.appendChild(message);
       return;
     }
     orders.forEach(function (order) {
-      host.appendChild(renderOrderCard(order, state.connection === "ok", true));
+      host.appendChild(renderOrderRow(order, resource !== "history" && state.connection === "ok", kitchenOrder));
     });
   }
 
+  function renderOrders(state) {
+    $("view-orders").querySelectorAll(".order-row").forEach(function (row) {
+      if (row.open) openOrders.add(row.dataset.orderId);
+      else openOrders.delete(row.dataset.orderId);
+    });
+    var drafts = state.data.orders.filter(function (order) { return order.status === "DRAFT"; });
+    var placed = state.data.kitchen.filter(function (order) { return order.status === "PLACED"; });
+    var cooking = state.data.kitchen.filter(function (order) { return order.status === "COOKING"; });
+    fillOrderGroup("orders-list", state, "orders", drafts, "Черновиков пока нет.", false);
+    fillOrderGroup("kitchen-placed", state, "kitchen", placed, "Заказы ещё не переданы.", true);
+    fillOrderGroup("kitchen-cooking", state, "kitchen", cooking, "Заказов в работе нет.", true);
+    fillOrderGroup("kitchen-ready", state, "ready", state.data.ready, "Готовых заказов пока нет.", true);
+    fillOrderGroup("orders-history", state, "history", state.data.history, "Выданных и отменённых заказов пока нет.", false);
+  }
+
   function renderAnalytics(state) {
-    if (state.analyticsError) {
-      setText("analytics-count", "—");
-      setText("analytics-amount", "—");
-      fill("analytics-state", state.analyticsErrorTitle || "Отчёт недоступен", state.analyticsError);
-      return;
-    }
+    var status = $("analytics-state");
+    var unavailable = state.sync && state.sync.clickhouseAvailable === false;
+    var error = state.analyticsError || unavailable || state.connection === "error";
     var stats = state.data.analytics;
-    if (!stats) {
-      setText("analytics-count", "—");
-      setText("analytics-amount", "—");
-      fill("analytics-state", state.connection === "loading" ? "Данные загружаются" : "Отчёт ещё не запрошен", "Выберите период и запросите количество и сумму выданных заказов.");
-      return;
+    var showReport = state.connection === "ok" && !state.analyticsLoading && !error && stats;
+    $("analytics-result").hidden = !showReport;
+
+    status.dataset.kind = error ? "error" : "info";
+    if (state.analyticsLoading) {
+      status.textContent = "Запрашивается отчёт.";
+    } else if (state.analyticsError) {
+      status.textContent = state.analyticsErrorTitle + ". " + state.analyticsError;
+    } else if (state.connection === "error") {
+      status.textContent = "Связь с сервером недоступна.";
+    } else if (unavailable) {
+      status.textContent = "ClickHouse недоступен. Запросите отчёт после восстановления.";
+    } else if (showReport) {
+      setText("analytics-count", numbers.format(stats.completedOrderCount));
+      setText("analytics-amount", numbers.format(stats.completedOrdersAmount) + " ₽");
+      setText("analytics-amount-caption", text(stats.amountCaption, "Сумма выданных заказов"));
+      status.textContent = "Период с " + formatDateRu(stats.from) + " по " + formatDateRu(stats.to) + " включительно.";
+    } else {
+      status.textContent = "Выберите период и запросите отчёт.";
     }
-    setText("analytics-count", text(stats.completedOrderCount));
-    setText("analytics-amount", text(stats.completedOrdersAmount));
-    setText("analytics-amount-caption", text(stats.amountCaption, "Сумма выданных заказов"));
-    fill("analytics-state", "Отчёт получен", "Период " + formatDateRu(stats.from) + " — " + formatDateRu(stats.to) + ". Источник: " + text(stats.source, "ClickHouse") + ".");
   }
 
   function fillSelect(select, items, valueKey, labelFn) {
@@ -658,6 +695,7 @@
   global.FFN = global.FFN || {};
   global.FFN.ROUTES = ROUTES;
   global.FFN.render = render;
+  global.FFN.renderClock = renderClock;
   global.FFN.statusLabel = statusLabel;
   global.FFN.formatDateRu = formatDateRu;
 })(window);

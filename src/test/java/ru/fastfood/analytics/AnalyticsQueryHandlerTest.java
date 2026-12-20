@@ -12,8 +12,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import ru.fastfood.analytics.application.AnalyticsQueryHandler;
-import ru.fastfood.analytics.application.AnalyticsReportView;
-import ru.fastfood.analytics.port.CompletedOrderFactStore.Fact;
+import ru.fastfood.analytics.port.in.AnalyticsReportView;
+import ru.fastfood.analytics.port.out.CompletedOrderFactStore.Fact;
 import ru.fastfood.orders.FixedRestaurantClock;
 import ru.fastfood.shared.BusinessException;
 

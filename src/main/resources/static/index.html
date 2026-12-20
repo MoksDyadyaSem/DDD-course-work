@@ -10,56 +10,25 @@
 <body>
   <a class="skip-link" href="#main">К содержанию</a>
   <div class="app">
-    <aside class="sidebar" id="sidebar" aria-label="Основная навигация">
-      <div class="brand">
-        <div class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8">
-            <rect x="3.5" y="7" width="17" height="12" rx="2.5"></rect>
-            <path d="M7 7V5.8A2.8 2.8 0 0 1 9.8 3h4.4A2.8 2.8 0 0 1 17 5.8V7"></path>
-            <path d="M8 12h8"></path>
-          </svg>
-        </div>
-        <div class="brand-name">
-          FastFood Network
-          <span class="brand-sub">Диспетчерская ресторана</span>
-        </div>
+    <header class="site-header">
+      <div class="site-header-inner">
+        <a class="brand" href="#overview" aria-label="FastFood Network, обзор">
+          <span class="brand-mark" aria-hidden="true">FF</span>
+          <span class="brand-name">FastFood Network</span>
+        </a>
+        <nav class="nav" aria-label="Основная навигация">
+          <a href="#overview" data-route="overview">Обзор</a>
+          <a href="#purchasing" data-route="purchasing">Закупки</a>
+          <a href="#inventory" data-route="inventory">Склад</a>
+          <a href="#orders" data-route="orders">Заказы</a>
+          <a href="#analytics" data-route="analytics">Аналитика</a>
+        </nav>
       </div>
-      <nav class="nav" id="side-nav">
-        <a href="#overview" data-route="overview">
-          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"></rect><rect x="13" y="3" width="8" height="5" rx="1.5"></rect><rect x="13" y="10" width="8" height="11" rx="1.5"></rect><rect x="3" y="13" width="8" height="8" rx="1.5"></rect></svg>
-          Обзор
-        </a>
-        <a href="#purchasing" data-route="purchasing">
-          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16l-1.4 11.2A2 2 0 0 1 16.6 20H7.4a2 2 0 0 1-2-1.8L4 7Z"></path><path d="M8 7V5.5A2.5 2.5 0 0 1 10.5 3h3A2.5 2.5 0 0 1 16 5.5V7"></path></svg>
-          Закупки
-        </a>
-        <a href="#inventory" data-route="inventory">
-          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8.5 12 4l8 4.5v9L12 22 4 17.5v-9Z"></path><path d="M12 12v10"></path><path d="M4 8.5 12 13l8-4.5"></path></svg>
-          Склад
-        </a>
-        <a href="#orders" data-route="orders">
-          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 4h10v16H7z"></path><path d="M9 8h6M9 12h6M9 16h4"></path></svg>
-          Заказы
-        </a>
-        <a href="#analytics" data-route="analytics">
-          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 19V5"></path><path d="M4 19h16"></path><path d="M8 15v-4"></path><path d="M12 15V8"></path><path d="M16 15v-7"></path></svg>
-          Аналитика
-        </a>
-      </nav>
-      <div class="sidebar-foot">
-        Роли смены: менеджер, кладовщик, кассир, повар. Оплата в модели не ведётся.
-      </div>
-    </aside>
-
-    <button class="overlay" id="nav-overlay" type="button" aria-label="Закрыть меню" aria-hidden="true" tabindex="-1"></button>
+    </header>
 
     <div class="workspace">
-      <header class="topbar">
-        <button class="menu-toggle" id="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Открыть меню">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
-        </button>
+      <div class="topbar">
         <div class="page-heading">
-          <p class="page-kicker" id="page-kicker">Смена</p>
           <h1 class="page-title" id="page-title">Обзор</h1>
         </div>
         <div class="topbar-meta">
@@ -72,9 +41,9 @@
           </span>
           <button class="btn btn-ghost" id="btn-refresh" type="button">Обновить</button>
         </div>
-      </header>
+      </div>
 
-      <main class="main" id="main">
+      <main class="main" id="main" tabindex="-1">
         <div class="banner" id="status-banner" data-kind="loading" role="status" aria-live="polite">
           <div>
             <strong id="status-title">Данные загружаются</strong>
@@ -244,73 +213,59 @@
         </section>
 
         <section class="view" id="view-orders" data-view="orders" hidden>
-          <ol class="flow" aria-label="Жизненный цикл заказа посетителя">
-            <li><span class="step-num">1</span>Черновик и позиции</li>
-            <li><span class="step-num">2</span>Передача на кухню</li>
-            <li><span class="step-num">3</span>Начало приготовления</li>
-            <li><span class="step-num">4</span>Готовность позиций</li>
-            <li><span class="step-num">5</span>Выдача</li>
-          </ol>
-          <div class="card" style="margin-bottom:14px">
-            <div class="card-head">
-              <div>
-                <h2 class="card-title">Заказы посетителей</h2>
-                <p class="card-note">Кассир меняет состав только в черновике. Название и цена хранятся снимком.</p>
+          <div class="stack">
+            <section class="card" aria-labelledby="kitchen-title">
+              <div class="card-head">
+                <h2 class="card-title" id="kitchen-title">Кухонная доска</h2>
               </div>
-              <button class="btn btn-accent" type="button" data-action="create-order" disabled>Создать черновик</button>
-            </div>
-            <p class="hint-disabled" id="orders-action-hint">Операции с заказами станут доступны после загрузки меню.</p>
-            <div id="orders-list"></div>
+              <div class="kitchen">
+                <section class="kitchen-col kitchen-placed">
+                  <div class="kitchen-head"><h3>Переданы на кухню</h3><span class="kitchen-count" id="kitchen-placed-count"></span></div>
+                  <div id="kitchen-placed"></div>
+                </section>
+                <section class="kitchen-col kitchen-cooking">
+                  <div class="kitchen-head"><h3>Готовятся</h3><span class="kitchen-count" id="kitchen-cooking-count"></span></div>
+                  <div id="kitchen-cooking"></div>
+                </section>
+                <section class="kitchen-col kitchen-ready">
+                  <div class="kitchen-head"><h3>К выдаче</h3><span class="kitchen-count" id="kitchen-ready-count"></span></div>
+                  <div id="kitchen-ready"></div>
+                </section>
+              </div>
+            </section>
+            <section class="card" aria-labelledby="drafts-title">
+              <div class="card-head">
+                <h2 class="card-title" id="drafts-title">Черновики</h2>
+                <button class="btn btn-accent" type="button" data-action="create-order" disabled>Создать черновик</button>
+              </div>
+              <div id="orders-list"></div>
+            </section>
+            <details class="card order-history">
+              <summary>История заказов</summary>
+              <div id="orders-history"></div>
+            </details>
           </div>
-          <div class="card" style="margin-bottom:14px">
-            <div class="card-head">
-              <div>
-                <h2 class="card-title">Кухонная доска</h2>
-                <p class="card-note">Повар начинает приготовление и отмечает каждую позицию. Заказ готов только когда готовы все позиции.</p>
-              </div>
-            </div>
-            <div class="kitchen">
-              <div class="kitchen-col"><h3>Переданы на кухню</h3><div id="kitchen-placed"></div></div>
-              <div class="kitchen-col"><h3>Готовятся</h3><div id="kitchen-cooking"></div></div>
-              <div class="kitchen-col"><h3>К выдаче</h3><div id="kitchen-ready"></div></div>
-            </div>
-          </div>
-          <article class="card">
-            <div class="card-head">
-              <div>
-                <h2 class="card-title">История заказов</h2>
-                <p class="card-note">Выданные и отменённые заказы. История читается из операционных данных.</p>
-              </div>
-            </div>
-            <div id="orders-history"></div>
-          </article>
         </section>
 
         <section class="view" id="view-analytics" data-view="analytics" hidden>
-          <div class="card" style="margin-bottom:14px">
+          <section class="card analytics-card" aria-labelledby="analytics-title">
             <div class="card-head">
-              <div>
-                <h2 class="card-title">Отчёт по выданным заказам</h2>
-                <p class="card-note">Источник — ClickHouse. Период включительный по дате ресторана. Отменённые заказы не входят.</p>
-              </div>
+              <h2 class="card-title" id="analytics-title">Отчёт по выданным заказам</h2>
+              <span class="analytics-source">ClickHouse</span>
             </div>
-            <form id="analytics-form" class="form-grid">
+            <form id="analytics-form" class="analytics-form">
               <div class="field">
                 <label for="analytics-from">Дата начала</label>
                 <input id="analytics-from" name="from" type="date" required>
-                <span class="field-hint">Выберите дату в календаре</span>
               </div>
               <div class="field">
                 <label for="analytics-to">Дата окончания</label>
                 <input id="analytics-to" name="to" type="date" required>
-                <span class="field-hint">Выберите дату в календаре</span>
               </div>
-              <div class="field field-span toolbar">
-                <button class="btn btn-accent" id="analytics-submit" type="submit" disabled>Показать отчёт</button>
-              </div>
+              <button class="btn btn-accent" id="analytics-submit" type="submit" disabled>Показать отчёт</button>
             </form>
-            <p class="hint-disabled" id="analytics-action-hint">Запрос отчёта станет доступен после подключения.</p>
-            <div class="analytics-result">
+            <p id="analytics-state" class="analytics-state" role="status">Выберите период и запросите отчёт.</p>
+            <div class="analytics-result" id="analytics-result" hidden>
               <article class="metric">
                 <p class="metric-label">Количество выданных заказов</p>
                 <p class="metric-value" id="analytics-count">—</p>
@@ -320,33 +275,20 @@
                 <p class="metric-value" id="analytics-amount">—</p>
               </article>
             </div>
-            <div class="note-box note-box-info">Показатель называется суммой выданных заказов. Оплата в модели не ведётся.</div>
-            <div id="analytics-state" style="margin-top:12px"></div>
-          </div>
-          <div class="card">
-            <div class="card-head">
-              <div>
-                <h2 class="card-title">Состояние синхронизации</h2>
-                <p class="card-note">Повторная доставка уже учтённого заказа не увеличивает отчёт.</p>
-              </div>
-              <button class="btn" type="button" id="sync-retry" data-action="sync-retry" disabled>Повторить доставку</button>
-            </div>
-            <dl class="sync-row">
-              <div class="sync-item"><dt>ClickHouse</dt><dd id="sync-ch-analytics">Данные загружаются</dd></div>
-              <div class="sync-item"><dt>Ожидают / ошибки</dt><dd id="sync-pending-analytics">Данные загружаются</dd></div>
-              <div class="sync-item"><dt>Отправлено</dt><dd id="sync-sent-analytics">Данные загружаются</dd></div>
+          </section>
+          <section class="card analytics-sync" aria-labelledby="analytics-sync-title">
+            <h2 class="card-title" id="analytics-sync-title">Синхронизация</h2>
+            <dl>
+              <div><dt>ClickHouse</dt><dd id="sync-ch-analytics">Данные загружаются</dd></div>
+              <div><dt>В очереди</dt><dd id="sync-pending-analytics">—</dd></div>
+              <div><dt>Ошибки</dt><dd id="sync-failed-analytics">—</dd></div>
+              <div><dt>Отправлено</dt><dd id="sync-sent-analytics">—</dd></div>
             </dl>
-          </div>
+            <button class="btn btn-ghost" type="button" id="sync-retry" data-action="sync-retry" disabled>Повторить доставку</button>
+          </section>
         </section>
       </main>
 
-      <nav class="mobile-nav" id="mobile-nav" aria-label="Мобильная навигация">
-        <a href="#overview" data-route="overview">Обзор</a>
-        <a href="#purchasing" data-route="purchasing">Закупки</a>
-        <a href="#inventory" data-route="inventory">Склад</a>
-        <a href="#orders" data-route="orders">Заказы</a>
-        <a href="#analytics" data-route="analytics">Аналитика</a>
-      </nav>
     </div>
   </div>
 

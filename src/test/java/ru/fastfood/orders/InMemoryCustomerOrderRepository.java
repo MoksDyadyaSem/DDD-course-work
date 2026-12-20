@@ -10,7 +10,7 @@ import java.util.Optional;
 import ru.fastfood.orders.domain.CustomerOrder;
 import ru.fastfood.orders.domain.CustomerOrderItem;
 import ru.fastfood.orders.domain.OrderStatus;
-import ru.fastfood.orders.port.CustomerOrderRepository;
+import ru.fastfood.orders.port.out.CustomerOrderRepository;
 
 public final class InMemoryCustomerOrderRepository implements CustomerOrderRepository {
 

@@ -11,31 +11,31 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
-import ru.fastfood.inventory.application.InventoryViews.BatchView;
-import ru.fastfood.inventory.application.InventoryViews.CountLineView;
-import ru.fastfood.inventory.application.InventoryViews.CountView;
-import ru.fastfood.inventory.application.InventoryViews.InventoryItemView;
-import ru.fastfood.inventory.application.InventoryViews.NeedItemView;
-import ru.fastfood.inventory.application.InventoryViews.NeedsView;
-import ru.fastfood.inventory.application.InventoryViews.ProductView;
 import ru.fastfood.inventory.domain.CriticalStockPolicy;
 import ru.fastfood.inventory.domain.ExpiryRules;
 import ru.fastfood.inventory.domain.Quantities;
-import ru.fastfood.inventory.port.CriticalNoticeStorePort;
-import ru.fastfood.inventory.port.CriticalNoticeStorePort.NoticeRecord;
-import ru.fastfood.inventory.port.InventoryCountStorePort;
-import ru.fastfood.inventory.port.InventoryCountStorePort.CountLineRecord;
-import ru.fastfood.inventory.port.InventoryCountStorePort.CountRecord;
-import ru.fastfood.inventory.port.ProductCatalogPort;
-import ru.fastfood.inventory.port.ProductCatalogPort.ProductRecord;
-import ru.fastfood.inventory.port.StockStorePort;
-import ru.fastfood.inventory.port.StockStorePort.BatchRecord;
-import ru.fastfood.inventory.port.StockStorePort.StockItemRecord;
+import ru.fastfood.inventory.port.in.InventoryQueryPort;
+import ru.fastfood.inventory.port.in.InventoryViews.BatchView;
+import ru.fastfood.inventory.port.in.InventoryViews.CountLineView;
+import ru.fastfood.inventory.port.in.InventoryViews.CountView;
+import ru.fastfood.inventory.port.in.InventoryViews.InventoryItemView;
+import ru.fastfood.inventory.port.in.InventoryViews.NeedItemView;
+import ru.fastfood.inventory.port.in.InventoryViews.NeedsView;
+import ru.fastfood.inventory.port.in.InventoryViews.ProductView;
+import ru.fastfood.inventory.port.out.CriticalNoticeStorePort.NoticeRecord;
+import ru.fastfood.inventory.port.out.CriticalNoticeStorePort;
+import ru.fastfood.inventory.port.out.InventoryCountStorePort.CountRecord;
+import ru.fastfood.inventory.port.out.InventoryCountStorePort;
+import ru.fastfood.inventory.port.out.ProductCatalogPort.ProductRecord;
+import ru.fastfood.inventory.port.out.ProductCatalogPort;
+import ru.fastfood.inventory.port.out.StockStorePort.BatchRecord;
+import ru.fastfood.inventory.port.out.StockStorePort.StockItemRecord;
+import ru.fastfood.inventory.port.out.StockStorePort;
 import ru.fastfood.shared.BusinessException;
 import ru.fastfood.shared.port.RestaurantClock;
 
 @Service
-public class InventoryQueryService {
+public class InventoryQueryService implements InventoryQueryPort {
 
 	private final ProductCatalogPort products;
 	private final StockStorePort stock;
@@ -56,16 +56,19 @@ public class InventoryQueryService {
 		this.clock = clock;
 	}
 
+	@Override
 	@Transactional(readOnly = true)
 	public List<ProductView> listProducts() {
 		return products.findAllOrderedById().stream().map(this::toProduct).toList();
 	}
 
+	@Override
 	@Transactional(readOnly = true)
 	public ProductView getProduct(long id) {
-		return products.findById(id).map(this::toProduct).orElseThrow(() -> productNotFound(id));
+		return products.findById(id).map(this::toProduct).orElseThrow(() -> InventoryErrors.productNotFound(id));
 	}
 
+	@Override
 	@Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
 	public List<InventoryItemView> listInventory() {
 		List<InventoryItemView> items = new ArrayList<>();
@@ -75,12 +78,14 @@ public class InventoryQueryService {
 		return items;
 	}
 
+	@Override
 	@Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
 	public InventoryItemView getInventory(long productId) {
-		ProductRecord product = products.findById(productId).orElseThrow(() -> productNotFound(productId));
+		ProductRecord product = products.findById(productId).orElseThrow(() -> InventoryErrors.productNotFound(productId));
 		return toInventoryItem(product);
 	}
 
+	@Override
 	@Transactional(readOnly = true)
 	public NeedsView needs() {
 		Map<Long, NeedItemView> byProduct = new LinkedHashMap<>();
@@ -118,6 +123,7 @@ public class InventoryQueryService {
 		return new NeedsView(List.copyOf(byProduct.values()));
 	}
 
+	@Override
 	@Transactional(readOnly = true)
 	public CountView getCount(long countId) {
 		CountRecord count = counts.findById(countId)
@@ -168,22 +174,7 @@ public class InventoryQueryService {
 				List.copyOf(views));
 	}
 
-	BigDecimal usableQuantity(long productId) {
-		LocalDate today = clock.restaurantDate();
-		BigDecimal usable = Quantities.zero();
-		for (BatchRecord batch : stock.findBatches(productId)) {
-			if (ExpiryRules.usable(batch.writtenOff(), batch.quantity(), batch.expiryDate(), today)) {
-				usable = usable.add(batch.quantity());
-			}
-		}
-		return usable;
-	}
-
 	private ProductView toProduct(ProductRecord product) {
 		return new ProductView(product.id(), product.sku(), product.name(), product.unit(), product.criticalThreshold());
-	}
-
-	static BusinessException productNotFound(long productId) {
-		return new BusinessException(404, "PRODUCT_NOT_FOUND", "Продукт не найден", Map.of("productId", productId));
 	}
 }

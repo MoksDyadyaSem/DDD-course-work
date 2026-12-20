@@ -4,6 +4,7 @@
 
   var api = global.FFN.api;
   var asList = global.FFN.asList;
+  var analyticsRequest = 0;
 
   var state = {
     route: "overview",
@@ -17,6 +18,7 @@
     overviewAnalyticsError: null,
     analyticsError: null,
     analyticsErrorTitle: null,
+    analyticsLoading: false,
     errors: {},
     data: {
       products: [],
@@ -97,6 +99,11 @@
     ]);
   }
 
+  function rememberSync(payload) {
+    state.sync = payload;
+    if (payload.clickhouseAvailable === false) state.data.analytics = null;
+  }
+
   function loadOperational() {
     return Promise.all([
       loadSafe("supplies", api("/api/supplies"), function (payload) { state.data.supplies = asList(payload); }),
@@ -106,7 +113,7 @@
       loadSafe("kitchen", api("/api/orders/kitchen"), function (payload) { state.data.kitchen = asList(payload); }),
       loadSafe("ready", api("/api/orders/ready"), function (payload) { state.data.ready = asList(payload); }),
       loadSafe("history", api("/api/orders/history"), function (payload) { state.data.history = asList(payload); }),
-      loadSafe("sync", api("/api/analytics/sync"), function (payload) { state.sync = payload; })
+      loadSafe("sync", api("/api/analytics/sync"), rememberSync)
     ]);
   }
 
@@ -201,7 +208,7 @@
       .then(function (payload) {
         return reload().then(function () {
           var sync = payload || state.sync || {};
-          state.sync = sync;
+          rememberSync(sync);
           var pending = Number(sync.pendingCount || 0);
           var failed = Number(sync.failedCount || 0);
           var sent = Number(sync.sentCount || 0);
@@ -253,17 +260,39 @@
       });
   }
 
-  function loadAnalytics(from, to) {
+  function clearAnalytics() {
+    state.data.analytics = null;
     state.analyticsError = null;
+    state.analyticsErrorTitle = null;
+  }
+
+  function resetAnalytics() {
+    analyticsRequest += 1;
+    state.analyticsLoading = false;
+    clearAnalytics();
+    paint();
+  }
+
+  function loadAnalytics(from, to) {
+    var request = ++analyticsRequest;
+    clearAnalytics();
+    state.analyticsLoading = true;
+    paint();
     return api("/api/analytics/completed-orders?from=" + encodeURIComponent(from) + "&to=" + encodeURIComponent(to))
       .then(function (payload) {
+        if (request !== analyticsRequest) return;
         state.data.analytics = payload;
-        paint();
+        if (state.sync) state.sync.clickhouseAvailable = true;
       })
       .catch(function (error) {
-        state.data.analytics = null;
+        if (request !== analyticsRequest) return;
+        if (error.status === 503 && state.sync) state.sync.clickhouseAvailable = false;
         state.analyticsErrorTitle = error.status === 503 ? "ClickHouse недоступен" : "Не удалось получить отчёт";
         state.analyticsError = humanError(error);
+      })
+      .then(function () {
+        if (request !== analyticsRequest) return;
+        state.analyticsLoading = false;
         paint();
       });
   }
@@ -282,6 +311,7 @@
   global.FFN.afterCommand = afterCommand;
   global.FFN.retrySync = retrySync;
   global.FFN.loadAnalytics = loadAnalytics;
+  global.FFN.resetAnalytics = resetAnalytics;
   global.FFN.findSupply = findSupply;
   global.FFN.findInventory = findInventory;
   global.FFN.humanError = humanError;
@@ -294,7 +324,7 @@
     paint();
     reload();
     setInterval(function () {
-      loadClock().then(function () { global.FFN.render(state); });
+      loadClock().then(function () { global.FFN.renderClock(state); });
     }, 30000);
   }
 

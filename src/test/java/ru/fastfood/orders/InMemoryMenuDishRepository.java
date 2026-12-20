@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Optional;
 
 import ru.fastfood.orders.domain.MenuDish;
-import ru.fastfood.orders.port.MenuDishRepository;
+import ru.fastfood.orders.port.out.MenuDishRepository;
 
 public final class InMemoryMenuDishRepository implements MenuDishRepository {
 

@@ -8,6 +8,9 @@ import java.util.List;
 import ru.fastfood.orders.domain.CustomerOrder;
 import ru.fastfood.orders.domain.CustomerOrderItem;
 import ru.fastfood.orders.domain.MenuDish;
+import ru.fastfood.orders.port.in.MenuDishView;
+import ru.fastfood.orders.port.in.OrderItemView;
+import ru.fastfood.orders.port.in.OrderView;
 
 final class OrderViews {
 

@@ -10,18 +10,20 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import ru.fastfood.analytics.port.AnalyticsOutboxStore;
-import ru.fastfood.analytics.port.AnalyticsOutboxStore.OutboxCounts;
-import ru.fastfood.analytics.port.AnalyticsOutboxStore.OutboxRow;
-import ru.fastfood.analytics.port.AnalyticsOutboxStore.ReconciliationState;
-import ru.fastfood.analytics.port.CompletedOrderFactStore;
-import ru.fastfood.analytics.port.CompletedOrderFactStore.Fact;
-import ru.fastfood.shared.port.CompletedOrderSource;
+import ru.fastfood.analytics.port.in.AnalyticsSyncPort;
+import ru.fastfood.analytics.port.in.SyncStatusView;
+import ru.fastfood.analytics.port.out.AnalyticsOutboxStore.OutboxCounts;
+import ru.fastfood.analytics.port.out.AnalyticsOutboxStore.OutboxRow;
+import ru.fastfood.analytics.port.out.AnalyticsOutboxStore.ReconciliationState;
+import ru.fastfood.analytics.port.out.AnalyticsOutboxStore;
+import ru.fastfood.analytics.port.out.CompletedOrderFactStore.Fact;
+import ru.fastfood.analytics.port.out.CompletedOrderFactStore;
 import ru.fastfood.shared.port.CompletedOrderSource.CompletedOrderFact;
+import ru.fastfood.shared.port.CompletedOrderSource;
 import ru.fastfood.shared.port.RestaurantClock;
 
 @Service
-public class AnalyticsSyncHandler {
+public class AnalyticsSyncHandler implements AnalyticsSyncPort {
 
 	private static final Logger log = LoggerFactory.getLogger(AnalyticsSyncHandler.class);
 	static final int BATCH_LIMIT = 50;
@@ -44,6 +46,7 @@ public class AnalyticsSyncHandler {
 		this.targetLagSeconds = targetLagSeconds;
 	}
 
+	@Override
 	public SyncStatusView status() {
 		boolean available = facts.available();
 		OutboxCounts counts = outbox.counts();
@@ -61,6 +64,7 @@ public class AnalyticsSyncHandler {
 				counts.reconciliationInProgress());
 	}
 
+	@Override
 	public SyncStatusView retry() {
 		if (!outbox.reconciliationState().active()) {
 			outbox.startReconciliation(completedOrders.maxCompletedOrderId());
@@ -73,6 +77,7 @@ public class AnalyticsSyncHandler {
 	/**
 	 * New deliveries are independent of historical ClickHouse lookups.
 	 */
+	@Override
 	public void deliverScheduled() {
 		if (!deliveryLock.tryLock()) {
 			return;
@@ -85,6 +90,7 @@ public class AnalyticsSyncHandler {
 		}
 	}
 
+	@Override
 	public void reconcileScheduled() {
 		if (!reconciliationLock.tryLock()) {
 			return;

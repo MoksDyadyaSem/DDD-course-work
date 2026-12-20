@@ -3,7 +3,7 @@ package ru.fastfood.orders.application;
 import ru.fastfood.orders.domain.OrderDomainException;
 import ru.fastfood.shared.BusinessException;
 
-final class OrderErrors {
+final class  OrderErrors {
 
 	private OrderErrors() {
 	}

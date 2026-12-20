@@ -17,7 +17,7 @@ import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 
 import ru.fastfood.analytics.application.AnalyticsSyncHandler;
-import ru.fastfood.analytics.port.CompletedOrderFactStore.Fact;
+import ru.fastfood.analytics.port.out.CompletedOrderFactStore.Fact;
 import ru.fastfood.orders.FixedRestaurantClock;
 import ru.fastfood.shared.port.CompletedOrderSource;
 

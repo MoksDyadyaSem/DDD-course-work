@@ -12,9 +12,9 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import ru.fastfood.analytics.adapter.jdbc.OutboxCompletedOrderSink;
+import ru.fastfood.analytics.adapter.out.jdbc.OutboxCompletedOrderSink;
 import ru.fastfood.analytics.application.AnalyticsSyncHandler;
-import ru.fastfood.analytics.application.SyncStatusView;
+import ru.fastfood.analytics.port.in.SyncStatusView;
 import ru.fastfood.orders.FixedRestaurantClock;
 import ru.fastfood.shared.port.CompletedOrderSource;
 
@@ -279,7 +279,7 @@ class AnalyticsSyncHandlerTest {
 	@Test
 	void duplicateInsertAfterLostMarkSentDoesNotIncreaseReport() {
 		sink.publish(11, NOW, new BigDecimal("350.00"));
-		facts.insert(new ru.fastfood.analytics.port.CompletedOrderFactStore.Fact(
+		facts.insert(new ru.fastfood.analytics.port.out.CompletedOrderFactStore.Fact(
 				11, NOW, NOW.toLocalDate(), new BigDecimal("350.00"), NOW));
 		assertEquals("NEW", outbox.findByOrderId(11).orElseThrow().status());
 		int insertsBefore = facts.insertCalls();

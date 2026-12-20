@@ -28,7 +28,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import ru.fastfood.inventory.adapter.jdbc.JdbcStockStore;
+import ru.fastfood.inventory.adapter.out.jdbc.JdbcStockStore;
 import ru.fastfood.shared.port.RestaurantClock;
 
 @SpringBootTest

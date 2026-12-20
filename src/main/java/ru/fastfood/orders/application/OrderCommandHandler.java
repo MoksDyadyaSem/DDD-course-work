@@ -6,13 +6,15 @@ import org.springframework.transaction.annotation.Transactional;
 import ru.fastfood.orders.domain.CustomerOrder;
 import ru.fastfood.orders.domain.MenuDish;
 import ru.fastfood.orders.domain.OrderDomainException;
-import ru.fastfood.orders.port.CustomerOrderRepository;
-import ru.fastfood.orders.port.MenuDishRepository;
+import ru.fastfood.orders.port.in.OrderCommandPort;
+import ru.fastfood.orders.port.in.OrderView;
+import ru.fastfood.orders.port.out.CustomerOrderRepository;
+import ru.fastfood.orders.port.out.MenuDishRepository;
 import ru.fastfood.shared.port.CompletedOrderSink;
 import ru.fastfood.shared.port.RestaurantClock;
 
 @Service
-public class OrderCommandHandler {
+public class OrderCommandHandler implements OrderCommandPort {
 
 	private final CustomerOrderRepository orders;
 	private final MenuDishRepository menu;
@@ -27,12 +29,14 @@ public class OrderCommandHandler {
 		this.completedOrderSink = completedOrderSink;
 	}
 
+	@Override
 	@Transactional
 	public OrderView createDraft() {
 		CustomerOrder order = orders.insert(CustomerOrder.draft(clock.now()));
 		return OrderViews.order(order, clock.zone());
 	}
 
+	@Override
 	@Transactional
 	public OrderView addItem(long orderId, long dishId, int quantity) {
 		CustomerOrder order = lock(orderId);
@@ -42,6 +46,7 @@ public class OrderCommandHandler {
 		return view(orderId);
 	}
 
+	@Override
 	@Transactional
 	public OrderView changeItem(long orderId, long itemId, int quantity) {
 		CustomerOrder order = lock(orderId);
@@ -50,6 +55,7 @@ public class OrderCommandHandler {
 		return view(orderId);
 	}
 
+	@Override
 	@Transactional
 	public OrderView removeItem(long orderId, long itemId) {
 		CustomerOrder order = lock(orderId);
@@ -58,6 +64,7 @@ public class OrderCommandHandler {
 		return view(orderId);
 	}
 
+	@Override
 	@Transactional
 	public OrderView place(long orderId) {
 		CustomerOrder order = lock(orderId);
@@ -66,6 +73,7 @@ public class OrderCommandHandler {
 		return view(orderId);
 	}
 
+	@Override
 	@Transactional
 	public OrderView start(long orderId) {
 		CustomerOrder order = lock(orderId);
@@ -74,6 +82,7 @@ public class OrderCommandHandler {
 		return view(orderId);
 	}
 
+	@Override
 	@Transactional
 	public OrderView prepareItem(long orderId, long itemId) {
 		CustomerOrder order = lock(orderId);
@@ -82,6 +91,7 @@ public class OrderCommandHandler {
 		return view(orderId);
 	}
 
+	@Override
 	@Transactional
 	public OrderView complete(long orderId) {
 		CustomerOrder order = lock(orderId);
@@ -93,6 +103,7 @@ public class OrderCommandHandler {
 		return view(orderId);
 	}
 
+	@Override
 	@Transactional
 	public OrderView cancel(long orderId) {
 		CustomerOrder order = lock(orderId);

@@ -5,8 +5,10 @@ import java.time.format.DateTimeParseException;
 
 import org.springframework.stereotype.Service;
 
-import ru.fastfood.analytics.port.CompletedOrderFactStore;
-import ru.fastfood.analytics.port.CompletedOrderFactStore.CompletedOrdersStats;
+import ru.fastfood.analytics.port.in.AnalyticsQueryPort;
+import ru.fastfood.analytics.port.in.AnalyticsReportView;
+import ru.fastfood.analytics.port.out.CompletedOrderFactStore.CompletedOrdersStats;
+import ru.fastfood.analytics.port.out.CompletedOrderFactStore;
 import ru.fastfood.shared.BusinessException;
 import ru.fastfood.shared.port.RestaurantClock;
 
@@ -14,7 +16,7 @@ import ru.fastfood.shared.port.RestaurantClock;
  * Analytics read model. Counts and amounts come only from ClickHouse.
  */
 @Service
-public class AnalyticsQueryHandler {
+public class AnalyticsQueryHandler implements AnalyticsQueryPort {
 
 	private final CompletedOrderFactStore facts;
 	private final RestaurantClock clock;
@@ -24,6 +26,7 @@ public class AnalyticsQueryHandler {
 		this.clock = clock;
 	}
 
+	@Override
 	public AnalyticsReportView completedOrders(String fromRaw, String toRaw) {
 		LocalDate from = parseDate(fromRaw, "from");
 		LocalDate to = parseDate(toRaw, "to");

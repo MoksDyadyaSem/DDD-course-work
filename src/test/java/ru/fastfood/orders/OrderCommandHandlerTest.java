@@ -10,7 +10,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import ru.fastfood.orders.application.OrderCommandHandler;
-import ru.fastfood.orders.application.OrderView;
+import ru.fastfood.orders.port.in.OrderView;
 import ru.fastfood.shared.BusinessException;
 
 class OrderCommandHandlerTest {

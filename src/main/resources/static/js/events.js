@@ -10,53 +10,6 @@
     return global.FFN.ROUTES[hash] ? hash : "overview";
   }
 
-  function isMobileNav() {
-    return window.matchMedia("(max-width: 860px)").matches;
-  }
-
-  function syncSidebarA11y() {
-    var sidebar = document.getElementById("sidebar");
-    var toggle = document.getElementById("menu-toggle");
-    var overlay = document.getElementById("nav-overlay");
-    var open = document.body.classList.contains("nav-open");
-    if (!sidebar) return;
-    if (!isMobileNav()) {
-      document.body.classList.remove("nav-open");
-      sidebar.removeAttribute("inert");
-      sidebar.removeAttribute("aria-hidden");
-      if (toggle) toggle.setAttribute("aria-expanded", "false");
-      if (overlay) {
-        overlay.setAttribute("aria-hidden", "true");
-        overlay.setAttribute("tabindex", "-1");
-      }
-      return;
-    }
-    if (toggle) toggle.setAttribute("aria-expanded", open ? "true" : "false");
-    if (overlay) overlay.setAttribute("tabindex", "-1");
-    if (open) {
-      sidebar.removeAttribute("inert");
-      sidebar.setAttribute("aria-hidden", "false");
-      if (overlay) overlay.removeAttribute("aria-hidden");
-    } else {
-      if (sidebar.contains(document.activeElement) && toggle) toggle.focus();
-      sidebar.setAttribute("inert", "");
-      sidebar.setAttribute("aria-hidden", "true");
-      if (overlay) overlay.setAttribute("aria-hidden", "true");
-    }
-  }
-
-  function setNavOpen(open) {
-    document.body.classList.toggle("nav-open", open && isMobileNav());
-    syncSidebarA11y();
-    var toggle = document.getElementById("menu-toggle");
-    if (open && isMobileNav()) {
-      var first = document.querySelector("#sidebar a");
-      if (first) first.focus();
-    } else if (!open && isMobileNav() && toggle) {
-      toggle.focus();
-    }
-  }
-
   function openDialog(id) {
     var dialog = document.getElementById(id);
     if (dialog && typeof dialog.showModal === "function") dialog.showModal();
@@ -231,22 +184,11 @@
 
     window.addEventListener("hashchange", function () {
       global.FFN.go(currentRoute());
-      setNavOpen(false);
     });
-    document.addEventListener("click", function (event) {
-      var link = event.target.closest("[data-route]");
-      if (!link) return;
-      if (document.body.classList.contains("nav-open")) setNavOpen(false);
+    document.querySelector(".skip-link").addEventListener("click", function (event) {
+      event.preventDefault();
+      document.getElementById("main").focus();
     });
-    document.getElementById("menu-toggle").addEventListener("click", function () {
-      setNavOpen(!document.body.classList.contains("nav-open"));
-    });
-    document.getElementById("nav-overlay").addEventListener("click", function () { setNavOpen(false); });
-    document.addEventListener("keydown", function (event) {
-      if (event.key === "Escape" && document.body.classList.contains("nav-open")) setNavOpen(false);
-    });
-    window.addEventListener("resize", syncSidebarA11y);
-    syncSidebarA11y();
     document.getElementById("btn-refresh").addEventListener("click", function () { global.FFN.reload(); });
 
     document.querySelectorAll("[data-close]").forEach(function (btn) {
@@ -485,7 +427,9 @@
       });
     });
 
-    document.getElementById("analytics-form").addEventListener("submit", function (event) {
+    var analyticsForm = document.getElementById("analytics-form");
+    analyticsForm.addEventListener("change", global.FFN.resetAnalytics);
+    analyticsForm.addEventListener("submit", function (event) {
       event.preventDefault();
       global.FFN.loadAnalytics(
         document.getElementById("analytics-from").value,

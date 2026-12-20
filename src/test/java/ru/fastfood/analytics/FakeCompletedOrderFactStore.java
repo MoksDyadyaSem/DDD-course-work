@@ -7,7 +7,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 
-import ru.fastfood.analytics.port.CompletedOrderFactStore;
+import ru.fastfood.analytics.port.out.CompletedOrderFactStore;
 
 public final class FakeCompletedOrderFactStore implements CompletedOrderFactStore {
 

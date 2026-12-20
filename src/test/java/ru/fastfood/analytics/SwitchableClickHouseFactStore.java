@@ -6,8 +6,8 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 
-import ru.fastfood.analytics.adapter.clickhouse.ClickHouseCompletedOrderFactStore;
-import ru.fastfood.analytics.port.CompletedOrderFactStore;
+import ru.fastfood.analytics.adapter.out.clickhouse.ClickHouseCompletedOrderFactStore;
+import ru.fastfood.analytics.port.out.CompletedOrderFactStore;
 
 /**
  * Application-level stand-in for a ClickHouse outage. Delegates to the real

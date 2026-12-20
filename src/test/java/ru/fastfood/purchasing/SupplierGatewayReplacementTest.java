@@ -8,8 +8,8 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import ru.fastfood.purchasing.adapter.supplier.InProcessSupplierGateway;
-import ru.fastfood.purchasing.port.SupplierGateway;
+import ru.fastfood.purchasing.adapter.out.supplier.InProcessSupplierGateway;
+import ru.fastfood.purchasing.port.out.SupplierGateway;
 
 class SupplierGatewayReplacementTest {
 

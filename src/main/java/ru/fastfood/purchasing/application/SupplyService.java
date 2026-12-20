@@ -1,7 +1,5 @@
 package ru.fastfood.purchasing.application;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -12,33 +10,35 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import ru.fastfood.purchasing.application.SupplyViews.DeliveryLineView;
-import ru.fastfood.purchasing.application.SupplyViews.DeliveryView;
-import ru.fastfood.purchasing.application.SupplyViews.SupplierView;
-import ru.fastfood.purchasing.application.SupplyViews.SupplyLineView;
-import ru.fastfood.purchasing.application.SupplyViews.SupplyView;
 import ru.fastfood.purchasing.domain.DeliveryStatus;
 import ru.fastfood.purchasing.domain.SupplyOrderStatus;
 import ru.fastfood.purchasing.domain.SupplyQuantities;
 import ru.fastfood.purchasing.domain.SupplyTransitions;
-import ru.fastfood.purchasing.port.PurchasingProductPort;
-import ru.fastfood.purchasing.port.PurchasingProductPort.ProductRef;
-import ru.fastfood.purchasing.port.SupplierCatalogPort;
-import ru.fastfood.purchasing.port.SupplierCatalogPort.SupplierRecord;
-import ru.fastfood.purchasing.port.SupplierGateway;
-import ru.fastfood.purchasing.port.SupplyOrderStorePort;
-import ru.fastfood.purchasing.port.SupplyOrderStorePort.DeliveryLineRecord;
-import ru.fastfood.purchasing.port.SupplyOrderStorePort.DeliveryRecord;
-import ru.fastfood.purchasing.port.SupplyOrderStorePort.LineDraft;
-import ru.fastfood.purchasing.port.SupplyOrderStorePort.OrderLineRecord;
-import ru.fastfood.purchasing.port.SupplyOrderStorePort.OrderRecord;
+import ru.fastfood.purchasing.port.in.SupplyCommandPort;
+import ru.fastfood.purchasing.port.in.SupplyQueryPort;
+import ru.fastfood.purchasing.port.in.SupplyViews.DeliveryLineView;
+import ru.fastfood.purchasing.port.in.SupplyViews.DeliveryView;
+import ru.fastfood.purchasing.port.in.SupplyViews.SupplierView;
+import ru.fastfood.purchasing.port.in.SupplyViews.SupplyLineView;
+import ru.fastfood.purchasing.port.in.SupplyViews.SupplyView;
+import ru.fastfood.purchasing.port.out.PurchasingProductPort.ProductRef;
+import ru.fastfood.purchasing.port.out.PurchasingProductPort;
+import ru.fastfood.purchasing.port.out.SupplierCatalogPort.SupplierRecord;
+import ru.fastfood.purchasing.port.out.SupplierCatalogPort;
+import ru.fastfood.purchasing.port.out.SupplierGateway;
+import ru.fastfood.purchasing.port.out.SupplyOrderStorePort.DeliveryLineRecord;
+import ru.fastfood.purchasing.port.out.SupplyOrderStorePort.DeliveryRecord;
+import ru.fastfood.purchasing.port.out.SupplyOrderStorePort.LineDraft;
+import ru.fastfood.purchasing.port.out.SupplyOrderStorePort.OrderLineRecord;
+import ru.fastfood.purchasing.port.out.SupplyOrderStorePort.OrderRecord;
+import ru.fastfood.purchasing.port.out.SupplyOrderStorePort;
 import ru.fastfood.shared.BusinessException;
 import ru.fastfood.shared.port.RestaurantClock;
-import ru.fastfood.shared.port.StockReceiptPort;
 import ru.fastfood.shared.port.StockReceiptPort.ReceiptLine;
+import ru.fastfood.shared.port.StockReceiptPort;
 
 @Service
-public class SupplyService {
+public class SupplyService implements SupplyCommandPort, SupplyQueryPort {
 
 	private final SupplierCatalogPort suppliers;
 	private final PurchasingProductPort products;
@@ -62,6 +62,7 @@ public class SupplyService {
 		this.clock = clock;
 	}
 
+	@Override
 	@Transactional(readOnly = true)
 	public List<SupplierView> listActiveSuppliers() {
 		return suppliers.findActiveOrderedById().stream()
@@ -69,17 +70,20 @@ public class SupplyService {
 				.toList();
 	}
 
+	@Override
 	@Transactional(readOnly = true)
 	public List<SupplyView> list(String status) {
 		SupplyOrderStatus filter = parseStatusFilter(status);
 		return store.findAll(filter).stream().map(this::toView).toList();
 	}
 
+	@Override
 	@Transactional(readOnly = true)
 	public SupplyView get(long id) {
 		return toView(requireOrder(id));
 	}
 
+	@Override
 	@Transactional
 	public SupplyView create(Long supplierId, List<LineInput> lines) {
 		if (supplierId == null) {
@@ -97,6 +101,7 @@ public class SupplyService {
 		return get(id);
 	}
 
+	@Override
 	@Transactional
 	public SupplyView replaceLines(long id, List<LineInput> lines) {
 		OrderRecord order = lockOrder(id);
@@ -107,6 +112,7 @@ public class SupplyService {
 		return get(id);
 	}
 
+	@Override
 	@Transactional
 	public SupplyView send(long id, boolean simulateFailure) {
 		OrderRecord order = lockOrder(id);
@@ -142,6 +148,7 @@ public class SupplyService {
 		return get(id);
 	}
 
+	@Override
 	@Transactional
 	public SupplyView respond(long id, String decision, String comment) {
 		if (decision == null || decision.isBlank()) {
@@ -182,6 +189,7 @@ public class SupplyService {
 		return get(id);
 	}
 
+	@Override
 	@Transactional
 	public SupplyView dispatch(long id) {
 		OrderRecord order = lockOrder(id);
@@ -196,6 +204,7 @@ public class SupplyService {
 		return get(id);
 	}
 
+	@Override
 	@Transactional
 	public SupplyView arrive(long id) {
 		lockOrder(id);
@@ -210,6 +219,7 @@ public class SupplyService {
 		return get(id);
 	}
 
+	@Override
 	@Transactional
 	public SupplyView check(long id, Boolean passed, String note, List<CheckLineInput> lines) {
 		if (passed == null) {
@@ -261,6 +271,7 @@ public class SupplyService {
 		return get(id);
 	}
 
+	@Override
 	@Transactional
 	public SupplyView accept(long id, boolean partialAcceptanceRequested) {
 		if (partialAcceptanceRequested) {
@@ -292,6 +303,7 @@ public class SupplyService {
 		return get(id);
 	}
 
+	@Override
 	@Transactional
 	public SupplyView reject(long id) {
 		lockOrder(id);
@@ -309,6 +321,7 @@ public class SupplyService {
 		return get(id);
 	}
 
+	@Override
 	@Transactional
 	public SupplyView requestReturn(long id) {
 		lockOrder(id);
@@ -323,6 +336,7 @@ public class SupplyService {
 		return get(id);
 	}
 
+	@Override
 	@Transactional
 	public SupplyView confirmReturn(long id) {
 		lockOrder(id);
@@ -413,11 +427,5 @@ public class SupplyService {
 
 	private static BusinessException validation(String message) {
 		return new BusinessException(400, "VALIDATION_ERROR", message);
-	}
-
-	public record LineInput(Long productId, BigDecimal quantity) {
-	}
-
-	public record CheckLineInput(Long lineId, LocalDate expiryDate) {
 	}
 }

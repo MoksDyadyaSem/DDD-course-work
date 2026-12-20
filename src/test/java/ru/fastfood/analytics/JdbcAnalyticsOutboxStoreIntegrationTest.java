@@ -24,8 +24,8 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import ru.fastfood.analytics.adapter.jdbc.JdbcAnalyticsOutboxStore;
-import ru.fastfood.analytics.port.AnalyticsOutboxStore;
+import ru.fastfood.analytics.adapter.out.jdbc.JdbcAnalyticsOutboxStore;
+import ru.fastfood.analytics.port.out.AnalyticsOutboxStore;
 
 @SpringBootTest(properties = {
 		"fastfood.clickhouse.enabled=false",

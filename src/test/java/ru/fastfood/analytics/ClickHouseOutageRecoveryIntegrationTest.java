@@ -56,11 +56,11 @@ import org.springframework.transaction.support.TransactionTemplate;
 import com.jayway.jsonpath.JsonPath;
 import com.zaxxer.hikari.HikariDataSource;
 
-import ru.fastfood.analytics.adapter.clickhouse.ClickHouseCompletedOrderFactStore;
+import ru.fastfood.analytics.adapter.out.clickhouse.ClickHouseCompletedOrderFactStore;
 import ru.fastfood.analytics.application.AnalyticsSyncHandler;
-import ru.fastfood.analytics.application.AnalyticsOutboxWorker;
-import ru.fastfood.analytics.port.AnalyticsOutboxStore;
-import ru.fastfood.analytics.port.CompletedOrderFactStore.Fact;
+import ru.fastfood.analytics.adapter.in.scheduling.AnalyticsOutboxWorker;
+import ru.fastfood.analytics.port.out.AnalyticsOutboxStore;
+import ru.fastfood.analytics.port.out.CompletedOrderFactStore.Fact;
 import ru.fastfood.config.ClickHouseAccess;
 import ru.fastfood.shared.port.CompletedOrderSource;
 import ru.fastfood.shared.port.RestaurantClock;

@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import ru.fastfood.analytics.port.AnalyticsOutboxStore;
+import ru.fastfood.analytics.port.out.AnalyticsOutboxStore;
 
 public final class InMemoryAnalyticsOutboxStore implements AnalyticsOutboxStore {
 

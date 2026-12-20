@@ -10,9 +10,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import ru.fastfood.inventory.domain.Quantities;
-import ru.fastfood.inventory.port.ProductCatalogPort;
-import ru.fastfood.inventory.port.StockStorePort;
-import ru.fastfood.inventory.port.StockStorePort.StockItemRecord;
+import ru.fastfood.inventory.port.out.ProductCatalogPort;
+import ru.fastfood.inventory.port.out.StockStorePort;
+import ru.fastfood.inventory.port.out.StockStorePort.StockItemRecord;
 import ru.fastfood.shared.BusinessException;
 import ru.fastfood.shared.port.RestaurantClock;
 import ru.fastfood.shared.port.StockReceiptPort;
@@ -44,7 +44,7 @@ public class StockReceiptService implements StockReceiptPort {
 		}
 		for (Long productId : productIds) {
 			products.findById(productId)
-					.orElseThrow(() -> InventoryQueryService.productNotFound(productId));
+					.orElseThrow(() -> InventoryErrors.productNotFound(productId));
 			stock.lockOrCreate(productId);
 		}
 		for (ReceiptLine line : ordered) {
