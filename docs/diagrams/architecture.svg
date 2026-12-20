@@ -1,126 +1,70 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="860" viewBox="0 0 1400 860" role="img" aria-labelledby="title desc">
-  <title id="title">Архитектура приложения FastFood Network</title>
-  <desc id="desc">Один процесс Spring Boot с входящими HTTP-адаптерами, прикладными обработчиками, доменными правилами и портами. PostgreSQL и ClickHouse находятся снаружи процесса. Имитатор поставщика работает внутри процесса. Зависимости адаптеров направлены к портам.</desc>
-  <defs>
-    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
-      <path d="M 0 1.2 L 9 5 L 0 8.8 Z" fill="#1a365d"/>
-    </marker>
-    <marker id="arrIn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
-      <path d="M 0 1.2 L 9 5 L 0 8.8 Z" fill="#276749"/>
-    </marker>
-    <style type="text/css"><![CDATA[
-      .bg { fill: #f4f6f8; }
-      .h1 { font-family: "DejaVu Sans", "Liberation Sans", sans-serif; font-size: 22px; font-weight: 700; fill: #1a202c; }
-      .h2 { font-family: "DejaVu Sans", "Liberation Sans", sans-serif; font-size: 13px; fill: #2d3748; }
-      .ctx { font-family: "DejaVu Sans", "Liberation Sans", sans-serif; font-size: 14px; font-weight: 700; fill: #1a202c; }
-      .t { font-family: "DejaVu Sans", "Liberation Sans", sans-serif; font-size: 12.5px; fill: #1a202c; }
-      .s { font-family: "DejaVu Sans", "Liberation Sans", sans-serif; font-size: 11.5px; fill: #2d3748; }
-      .lbl { font-family: "DejaVu Sans", "Liberation Sans", sans-serif; font-size: 11.5px; fill: #1a365d; }
-      .dep { font-family: "DejaVu Sans", "Liberation Sans", sans-serif; font-size: 11.5px; fill: #276749; }
-      .ext { fill: #ffffff; stroke: #2d3748; stroke-width: 1.4; }
-      .proc { fill: #ffffff; stroke: #1a365d; stroke-width: 2; }
-      .inb { fill: #e8f1fb; stroke: #2b4c7e; stroke-width: 1.3; }
-      .app { fill: #eef6ff; stroke: #2c5282; stroke-width: 1.3; }
-      .dom { fill: #e7f4ec; stroke: #276749; stroke-width: 1.3; }
-      .out { fill: #f8eee6; stroke: #9c4221; stroke-width: 1.3; }
-      .db { fill: #fff8e8; stroke: #975a16; stroke-width: 1.4; }
-      .line { fill: none; stroke: #1a365d; stroke-width: 1.6; }
-      .depline { fill: none; stroke: #276749; stroke-width: 1.5; }
-    ]]></style>
-  </defs>
-
-  <rect class="bg" x="0" y="0" width="1400" height="860"/>
-  <text class="h1" x="36" y="36">Архитектура одного процесса FastFood Network</text>
-  <text class="h2" x="36" y="58">Порты и адаптеры. Команды пишут PostgreSQL. Отчёт читает только ClickHouse. Токены и пароли на схеме не показаны.</text>
-
-  <rect class="ext" x="20" y="86" width="188" height="168" rx="4"/>
-  <text class="ctx" x="36" y="112">Браузер</text>
-  <text class="t" x="36" y="136">Одна русская страница</text>
-  <text class="s" x="36" y="158">HTTP JSON, префикс /api</text>
-  <text class="s" x="36" y="176">Роли — подписи экранов</text>
-  <text class="s" x="36" y="194">Входа и токенов нет</text>
-  <text class="s" x="36" y="220">Запрос HTTP JSON</text>
-  <text class="s" x="36" y="238">идёт в Spring Boot</text>
-
-  <rect class="proc" x="220" y="78" width="980" height="618" rx="6"/>
-  <text class="ctx" x="240" y="104">Процесс Spring Boot: ru.fastfood.FastFoodApplication</text>
-  <text class="s" x="240" y="122">Один сервер Java. Контексты разделены пакетами и портами, не отдельными сервисами.</text>
-
-  <rect class="inb" x="240" y="136" width="780" height="88" rx="4"/>
-  <text class="ctx" x="256" y="158">Входящие адаптеры HTTP</text>
-  <text class="s" x="256" y="178">SecFetchSiteFilter: cross-site или same-site на изменении даёт 403</text>
-  <text class="s" x="256" y="196">SupplyController, InventoryController, OrderController, MenuController</text>
-  <text class="s" x="256" y="214">AnalyticsController, ClockController, ProductController, SupplierController</text>
-
-  <rect class="app" x="240" y="244" width="780" height="112" rx="4"/>
-  <text class="ctx" x="256" y="266">Прикладные обработчики команд и запросов</text>
-  <text class="s" x="256" y="286">Команды: SupplyService, InventoryCommandService, OrderCommandHandler</text>
-  <text class="s" x="256" y="304">Чтения заказа, склада и поставки: InventoryQueryService, OrderQueryHandler</text>
-  <text class="s" x="256" y="322">Отчёт: AnalyticsQueryHandler. Доставка: AnalyticsSyncHandler, AnalyticsOutboxWorker</text>
-  <text class="s" x="256" y="340">Слой вызывает порты и не открывает JDBC сам</text>
-
-  <rect class="dom" x="240" y="372" width="780" height="128" rx="4"/>
-  <text class="ctx" x="256" y="394">Доменные правила и порты</text>
-  <text class="s" x="256" y="414">Purchasing: SupplyTransitions. Inventory: FefoConsumption, CriticalStockPolicy</text>
-  <text class="s" x="256" y="432">Orders: CustomerOrder. Домен не импортирует Spring MVC, JDBC и ClickHouse</text>
-  <text class="s" x="256" y="450">Порты: StockReceiptPort, CompletedOrderSink, CompletedOrderSource,</text>
-  <text class="s" x="256" y="468">RestaurantClock, SupplierGateway и репозитории модулей</text>
-  <text class="s" x="256" y="486">StockReceiptService и OutboxCompletedOrderSink реализуют порты каркаса</text>
-
-  <rect class="out" x="240" y="516" width="780" height="168" rx="4"/>
-  <text class="ctx" x="256" y="538">Исходящие адаптеры</text>
-  <text class="s" x="256" y="558">JDBC: JdbcSupplyOrderStore, JdbcStockStore, JdbcCustomerOrderRepository</text>
-  <text class="s" x="256" y="576">JdbcAnalyticsOutboxStore пишет outbox в транзакции вызывающей команды</text>
-  <text class="s" x="256" y="594">ClickHouseCompletedOrderFactStore пишет факт и читает FINAL</text>
-  <text class="s" x="256" y="612">InProcessSupplierGateway: имитатор поставщика внутри процесса</text>
-  <text class="s" x="256" y="630">SystemRestaurantClock: дата ресторана, пояс Europe/Moscow</text>
-  <text class="s" x="256" y="652">ClickHouse в транзакции выдачи не вызывается</text>
-  <text class="s" x="256" y="670">Учебный запуск: профиль postgres. H2 — запасной preview каркаса</text>
-
-  <path class="line" d="M 208 160 L 236 160" marker-end="url(#arr)"/>
-
-  <path class="line" d="M 630 224 L 630 242" marker-end="url(#arr)"/>
-  <path class="line" d="M 630 356 L 630 370" marker-end="url(#arr)"/>
-  <text class="lbl" x="640" y="238">вызов</text>
-  <text class="lbl" x="640" y="366">порты</text>
-
-  <path class="depline" d="M 1048 224 L 1048 242" marker-end="url(#arrIn)"/>
-  <path class="depline" d="M 1048 356 L 1048 370" marker-end="url(#arrIn)"/>
-  <path class="depline" d="M 1048 516 L 1048 502" marker-end="url(#arrIn)"/>
-  <text class="dep" x="1060" y="238">зависит от</text>
-  <text class="dep" x="1060" y="252">приложения</text>
-  <text class="dep" x="1060" y="364">зависит от</text>
-  <text class="dep" x="1060" y="378">портов</text>
-  <text class="dep" x="1060" y="508">реализует</text>
-  <text class="dep" x="1060" y="522">порт</text>
-
-  <rect class="ext" x="1216" y="136" width="168" height="164" rx="4"/>
-  <text class="ctx" x="1230" y="162">Поставщик</text>
-  <text class="s" x="1230" y="186">Внешнего сервиса нет</text>
-  <text class="s" x="1230" y="204">Ответ CONFIRMED</text>
-  <text class="s" x="1230" y="222">или REJECTED вводит</text>
-  <text class="s" x="1230" y="240">менеджер через API</text>
-  <text class="s" x="1230" y="264">Имитатор send живёт</text>
-  <text class="s" x="1230" y="282">внутри процесса</text>
-
-  <rect class="db" x="220" y="728" width="320" height="104" rx="4"/>
-  <text class="ctx" x="236" y="742">PostgreSQL</text>
-  <text class="t" x="236" y="764">Операционное состояние</text>
-  <text class="s" x="236" y="786">заказы, поставки, запас,</text>
-  <text class="s" x="236" y="802">analytics_outbox,</text>
-  <text class="s" x="236" y="820">analytics_reconciliation</text>
-
-  <rect class="db" x="880" y="728" width="320" height="104" rx="4"/>
-  <text class="ctx" x="896" y="742">ClickHouse</text>
-  <text class="t" x="896" y="764">Производная аналитика</text>
-  <text class="s" x="896" y="786">completed_order_fact</text>
-  <text class="s" x="896" y="802">ReplacingMergeTree, ключ order_id</text>
-
-  <path class="line" d="M 380 684 L 380 728" marker-end="url(#arr)"/>
-  <text class="lbl" x="388" y="712">JDBC</text>
-  <path class="line" d="M 1040 684 L 1040 728" marker-end="url(#arr)"/>
-  <text class="lbl" x="1048" y="712">факты и отчёт</text>
-
-  <text class="s" x="24" y="848">Синие стрелки — ход запроса. Зелёные стрелки — направление зависимостей: адаптер и прикладной слой смотрят внутрь, к портам.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="960" viewBox="0 0 1200 960" role="img" aria-labelledby="title desc">
+<title id="title">Компоненты приложения и хранилища</title>
+<desc id="desc">Контроллеры и планировщик вызывают девять входных портов. Пример выдачи показывает работу обработчика и выходного адаптера.</desc>
+<defs><marker id="end" orient="auto" markerWidth="10" markerHeight="10" refX="8" refY="5"><path d="M1 1L8 5L1 9" fill="none" stroke="#426b60" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<g font-family="Arial, Helvetica, sans-serif">
+<rect width="1200" height="960" fill="#fff"/>
+<text x="16" y="39" font-size="29" font-weight="700" fill="#173c30" text-anchor="start">Входные адаптеры</text>
+<rect x="14" y="64" width="760" height="106" rx="14" fill="#f5f7f6" stroke="#a4b3ad" stroke-width="2"/>
+<text x="394" y="109.52" font-size="28" font-weight="700" fill="#273e37" text-anchor="middle" data-fit="742">Контроллеры Spring MVC</text>
+<text x="394" y="142.5" font-size="25" font-weight="400" fill="#1a312d" text-anchor="middle" data-fit="742">Принимают запросы браузера по HTTP</text>
+<rect x="802" y="64" width="384" height="106" rx="14" fill="#f5f7f6" stroke="#a4b3ad" stroke-width="2"/>
+<text x="994" y="108.84" font-size="26" font-weight="700" fill="#273e37" text-anchor="middle" data-fit="366">AnalyticsOutboxWorker</text>
+<text x="994" y="142.16" font-size="24" font-weight="400" fill="#1a312d" text-anchor="middle" data-fit="366">Запускает доставку и сверку</text>
+<path d="M394 170V208H157V240" fill="none" stroke="#426b60" stroke-width="3" stroke-linejoin="round" marker-end="url(#end)"/>
+<path d="M394 208H449V240" fill="none" stroke="#426b60" stroke-width="3" stroke-linejoin="round" marker-end="url(#end)"/>
+<path d="M449 208H744V240" fill="none" stroke="#426b60" stroke-width="3" stroke-linejoin="round" marker-end="url(#end)"/>
+<path d="M744 208H979V240" fill="none" stroke="#426b60" stroke-width="3" stroke-linejoin="round" marker-end="url(#end)"/>
+<path d="M1098 170V240" fill="none" stroke="#426b60" stroke-width="3" stroke-linejoin="round" marker-end="url(#end)"/>
+<rect x="14" y="248" width="284" height="190" rx="14" fill="#e4f1e8" stroke="#77a186" stroke-width="2"/>
+<text x="156" y="292" font-size="28" font-weight="700" fill="#18513a" text-anchor="middle">Purchasing</text>
+<path d="M34 312h244" fill="none" stroke="#9fbdac" stroke-width="1.8" stroke-linejoin="round"/>
+<text x="156" y="349" font-size="24" font-weight="400" fill="#162f25" text-anchor="middle" data-fit="270">SupplyCommandPort</text>
+<text x="156" y="383" font-size="24" font-weight="400" fill="#162f25" text-anchor="middle" data-fit="270">SupplyQueryPort</text>
+<rect x="310" y="248" width="284" height="190" rx="14" fill="#e4f1e8" stroke="#77a186" stroke-width="2"/>
+<text x="452" y="292" font-size="28" font-weight="700" fill="#18513a" text-anchor="middle">Inventory</text>
+<path d="M330 312h244" fill="none" stroke="#9fbdac" stroke-width="1.8" stroke-linejoin="round"/>
+<text x="452" y="349" font-size="24" font-weight="400" fill="#162f25" text-anchor="middle" data-fit="270">InventoryCommandPort</text>
+<text x="452" y="383" font-size="24" font-weight="400" fill="#162f25" text-anchor="middle" data-fit="270">InventoryQueryPort</text>
+<rect x="606" y="248" width="284" height="190" rx="14" fill="#e4f1e8" stroke="#77a186" stroke-width="2"/>
+<text x="748" y="292" font-size="28" font-weight="700" fill="#18513a" text-anchor="middle">Orders</text>
+<path d="M626 312h244" fill="none" stroke="#9fbdac" stroke-width="1.8" stroke-linejoin="round"/>
+<text x="748" y="349" font-size="24" font-weight="400" fill="#162f25" text-anchor="middle" data-fit="270">OrderCommandPort</text>
+<text x="748" y="383" font-size="24" font-weight="400" fill="#162f25" text-anchor="middle" data-fit="270">OrderQueryPort</text>
+<text x="748" y="417" font-size="24" font-weight="400" fill="#162f25" text-anchor="middle" data-fit="270">MenuQueryPort</text>
+<rect x="902" y="248" width="284" height="190" rx="14" fill="#e7f1fc" stroke="#799ec4" stroke-width="2"/>
+<text x="1044" y="292" font-size="28" font-weight="700" fill="#214d79" text-anchor="middle">Analytics</text>
+<path d="M922 312h244" fill="none" stroke="#97b6d6" stroke-width="1.8" stroke-linejoin="round"/>
+<text x="1044" y="349" font-size="24" font-weight="400" fill="#162f25" text-anchor="middle" data-fit="270">AnalyticsQueryPort</text>
+<text x="1044" y="383" font-size="24" font-weight="400" fill="#162f25" text-anchor="middle" data-fit="270">AnalyticsSyncPort</text>
+<text x="599" y="478" font-size="26" font-weight="700" fill="#244538" text-anchor="middle">Входные порты модулей одного приложения Spring Boot</text>
+<path d="M18 505H1182" fill="none" stroke="#a8bdb2" stroke-width="2" stroke-linejoin="round"/>
+<text x="16" y="555" font-size="29" font-weight="700" fill="#173c30" text-anchor="start">Как сохраняется заказ</text>
+<rect x="14" y="585" width="332" height="106" rx="14" fill="#e4f1e8" stroke="#77a186" stroke-width="2"/>
+<text x="180" y="629.84" font-size="26" font-weight="700" fill="#1b543c" text-anchor="middle" data-fit="314">Входной порт</text>
+<text x="180" y="663.5" font-size="25" font-weight="400" fill="#1a312d" text-anchor="middle" data-fit="314">OrderCommandPort</text>
+<rect x="427" y="585" width="344" height="106" rx="14" fill="#fff" stroke="#94ada2" stroke-width="2"/>
+<text x="599" y="629.84" font-size="26" font-weight="700" fill="#164837" text-anchor="middle" data-fit="326">Обработчик команды</text>
+<text x="599" y="663.5" font-size="25" font-weight="400" fill="#1a312d" text-anchor="middle" data-fit="326">OrderCommandHandler</text>
+<rect x="852" y="585" width="334" height="106" rx="14" fill="#e4f1e8" stroke="#77a186" stroke-width="2"/>
+<text x="1019" y="629.84" font-size="26" font-weight="700" fill="#1b543c" text-anchor="middle" data-fit="316">Выходной порт</text>
+<text x="1019" y="663.16" font-size="24" font-weight="400" fill="#1a312d" text-anchor="middle" data-fit="316">CustomerOrderRepository</text>
+<path d="M346 638H420" fill="none" stroke="#426b60" stroke-width="3" stroke-linejoin="round" marker-end="url(#end)"/>
+<path d="M771 638H845" fill="none" stroke="#426b60" stroke-width="3" stroke-linejoin="round" marker-end="url(#end)"/>
+<path d="M1019 691V741" fill="none" stroke="#426b60" stroke-width="3" stroke-linejoin="round" marker-end="url(#end)"/>
+<rect x="820" y="749" width="366" height="106" rx="14" fill="#f5f7f6" stroke="#a4b3ad" stroke-width="2"/>
+<text x="1003" y="793.84" font-size="26" font-weight="700" fill="#273e37" text-anchor="middle" data-fit="348">Выходной адаптер</text>
+<text x="1003" y="827.16" font-size="24" font-weight="400" fill="#1a312d" text-anchor="middle" data-fit="348">JdbcCustomerOrderRepository</text>
+<rect x="427" y="749" width="303" height="106" rx="14" fill="#e4f1e8" stroke="#77a186" stroke-width="2"/>
+<text x="578.5" y="793.84" font-size="26" font-weight="700" fill="#1b543c" text-anchor="middle" data-fit="285">PostgreSQL</text>
+<text x="578.5" y="827.5" font-size="25" font-weight="400" fill="#1a312d" text-anchor="middle" data-fit="285">Данные заказа</text>
+<rect x="14" y="749" width="323" height="106" rx="14" fill="#e7f1fc" stroke="#799ec4" stroke-width="2"/>
+<text x="175.5" y="793.84" font-size="26" font-weight="700" fill="#214d79" text-anchor="middle" data-fit="305">ClickHouse</text>
+<text x="175.5" y="827.5" font-size="25" font-weight="400" fill="#1a312d" text-anchor="middle" data-fit="305">Факты для отчёта</text>
+<path d="M820 802H737" fill="none" stroke="#426b60" stroke-width="3" stroke-linejoin="round" marker-end="url(#end)"/>
+<path d="M427 802H344" fill="none" stroke="#426b60" stroke-width="3" stroke-linejoin="round" stroke-dasharray="8 7" marker-end="url(#end)"/>
+<text x="17" y="902" font-size="25" font-weight="400" fill="#203d32" text-anchor="start" data-fit="1170">При выдаче через CompletedOrderSink в той же транзакции сохраняется задание.</text>
+<text x="17" y="938" font-size="25" font-weight="400" fill="#203d32" text-anchor="start" data-fit="1170">Пунктиром показана фоновая доставка факта в ClickHouse после фиксации выдачи.</text>
+</g>
 </svg>

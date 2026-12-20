@@ -1,143 +1,48 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="940" viewBox="0 0 1400 940" role="img" aria-labelledby="title desc">
-  <title id="title">Карта контекстов FastFood Network</title>
-  <desc id="desc">Три обязательных контекста курсового проекта внутри одного приложения: Purchasing, Inventory и Orders. Показаны связи приёмки с оприходованием, критического запаса с решением менеджера и выдачи заказа с аналитикой, а также проверка версии снимка инвентаризации. Контексты Menu, Forecasting, Distribution и Quality полной реализацией не являются.</desc>
-  <defs>
-    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
-      <path d="M 0 1.2 L 9 5 L 0 8.8 Z" fill="#1a365d"/>
-    </marker>
-    <style type="text/css"><![CDATA[
-      .bg { fill: #f4f6f8; }
-      .frame { fill: #ffffff; stroke: #1a365d; stroke-width: 1.6; }
-      .h1 { font-family: "DejaVu Sans", "Liberation Sans", sans-serif; font-size: 22px; font-weight: 700; fill: #1a202c; }
-      .h2 { font-family: "DejaVu Sans", "Liberation Sans", sans-serif; font-size: 13px; fill: #2d3748; }
-      .ctx { font-family: "DejaVu Sans", "Liberation Sans", sans-serif; font-size: 16px; font-weight: 700; fill: #1a202c; }
-      .t { font-family: "DejaVu Sans", "Liberation Sans", sans-serif; font-size: 12.5px; fill: #1a202c; }
-      .s { font-family: "DejaVu Sans", "Liberation Sans", sans-serif; font-size: 11.5px; fill: #2d3748; }
-      .lbl { font-family: "DejaVu Sans", "Liberation Sans", sans-serif; font-size: 11.5px; fill: #1a365d; }
-      .boxP { fill: #e8f1fb; stroke: #2b4c7e; stroke-width: 1.4; }
-      .boxI { fill: #e7f4ec; stroke: #276749; stroke-width: 1.4; }
-      .boxO { fill: #f8eee6; stroke: #9c4221; stroke-width: 1.4; }
-      .boxA { fill: #eef0fb; stroke: #3c366b; stroke-width: 1.4; }
-      .boxM { fill: #fff8e8; stroke: #975a16; stroke-width: 1.4; }
-      .boxD { fill: #f7fafc; stroke: #718096; stroke-width: 1.2; stroke-dasharray: 6 4; }
-      .line { fill: none; stroke: #1a365d; stroke-width: 1.6; }
-    ]]></style>
-  </defs>
-
-  <rect class="bg" x="0" y="0" width="1400" height="940"/>
-  <text class="h1" x="36" y="36">Карта контекстов FastFood Network</text>
-  <text class="h2" x="36" y="58">Одно Java-приложение. Контекст модели не равен отдельному сервису. Сплошные связи ниже есть в коде КП.</text>
-
-  <rect class="frame" x="24" y="74" width="1352" height="578" rx="6"/>
-  <text class="s" x="40" y="96">Процесс FastFood Network: пакеты purchasing, inventory, orders и analytics</text>
-
-  <rect class="boxP" x="48" y="112" width="390" height="156" rx="4"/>
-  <text class="ctx" x="64" y="138">Purchasing</text>
-  <text class="t" x="64" y="160">Заказы поставщикам и приёмка</text>
-  <text class="s" x="64" y="182">Данные: supply_order, delivery</text>
-  <text class="s" x="64" y="200">Проверка поступившей поставки</text>
-  <text class="s" x="64" y="218">относится к этому контексту</text>
-  <text class="s" x="64" y="240">Имитатор поставщика внутри процесса</text>
-  <text class="s" x="64" y="256">InProcessSupplierGateway</text>
-
-  <rect class="boxI" x="505" y="112" width="390" height="156" rx="4"/>
-  <text class="ctx" x="521" y="138">Inventory</text>
-  <text class="t" x="521" y="160">Партии, сроки и пригодный запас</text>
-  <text class="s" x="521" y="182">Данные: stock_item и stock_batch</text>
-  <text class="s" x="521" y="200">Оприходование, FEFO, списание,</text>
-  <text class="s" x="521" y="218">инвентаризация, критический запас</text>
-  <text class="s" x="521" y="240">Решение о закупке склад</text>
-  <text class="s" x="521" y="256">не принимает</text>
-
-  <rect class="boxO" x="962" y="112" width="390" height="156" rx="4"/>
-  <text class="ctx" x="978" y="138">Orders</text>
-  <text class="t" x="978" y="160">Заказ посетителя и кухня</text>
-  <text class="s" x="978" y="182">Агрегат: CustomerOrder</text>
-  <text class="s" x="978" y="200">DRAFT, PLACED, COOKING,</text>
-  <text class="s" x="978" y="218">READY, COMPLETED, CANCELLED</text>
-  <text class="s" x="978" y="240">Меню: демонстрационный справочник</text>
-  <text class="s" x="978" y="256">menu_dish, полный Menu не реализован</text>
-
-  <path class="line" d="M 438 176 L 497 176" marker-end="url(#arr)"/>
-  <text class="lbl" x="448" y="168">accept</text>
-
-  <rect class="boxM" x="48" y="300" width="390" height="176" rx="4"/>
-  <text class="ctx" x="64" y="326">Приёмка и оприходование</text>
-  <text class="t" x="64" y="350">Поставка становится ACCEPTED</text>
-  <text class="t" x="64" y="370">и вызывается StockReceiptPort</text>
-  <text class="t" x="64" y="390">в одной транзакции PostgreSQL</text>
-  <text class="s" x="64" y="414">StockReceiptService пишет партию</text>
-  <text class="s" x="64" y="432">и stock_receipt по delivery_line_id</text>
-  <text class="s" x="64" y="454">Повтор accept остаток не увеличивает</text>
-
-  <path class="line" d="M 243 268 L 243 300" marker-end="url(#arr)"/>
-  <path class="line" d="M 438 388 L 505 388" marker-end="url(#arr)"/>
-  <text class="lbl" x="446" y="378">приход</text>
-
-  <rect class="boxM" x="505" y="300" width="390" height="176" rx="4"/>
-  <text class="ctx" x="521" y="326">Критический запас</text>
-  <text class="t" x="521" y="350">После расхода, списания, корректировки:</text>
-  <text class="t" x="521" y="370">usableBefore ≥ threshold и</text>
-  <text class="t" x="521" y="390">usableAfter &lt; threshold → сигнал</text>
-  <text class="s" x="521" y="414">critical_stock_notice</text>
-  <text class="s" x="521" y="432">GET /api/inventory/needs: дефицит и</text>
-  <text class="s" x="521" y="454">открытые сигналы; закупку решает менеджер</text>
-
-  <path class="line" d="M 700 268 L 700 300" marker-end="url(#arr)"/>
-
-  <rect class="boxA" x="962" y="300" width="390" height="176" rx="4"/>
-  <text class="ctx" x="978" y="326">Выдача и факт аналитики</text>
-  <text class="t" x="978" y="350">READY переходит в COMPLETED</text>
-  <text class="t" x="978" y="370">и пишется analytics_outbox</text>
-  <text class="t" x="978" y="390">в одной транзакции PostgreSQL</text>
-  <text class="s" x="978" y="414">Отчёт читает ClickHouse</text>
-  <text class="s" x="978" y="432">Сумма выданных заказов</text>
-  <text class="s" x="978" y="454">Orders склад при выдаче не вызывает</text>
-
-  <path class="line" d="M 1157 268 L 1157 300" marker-end="url(#arr)"/>
-
-  <rect class="boxM" x="48" y="492" width="1304" height="66" rx="4"/>
-  <text class="t" x="64" y="518">Решение менеджера: при потребности менеджер сам создаёт заказ поставщику через POST /api/supplies.</text>
-  <text class="s" x="64" y="540">Inventory не вызывает Purchasing. Автоматической закупки нет. Это ручной шаг участника, не команда склада.</text>
-
-  <path class="line" d="M 700 476 L 700 492" marker-end="url(#arr)"/>
-  <path class="line" d="M 243 492 L 243 476" marker-end="url(#arr)"/>
-
-  <rect class="boxI" x="48" y="574" width="1304" height="66" rx="4"/>
-  <text class="ctx" x="64" y="596">Инвентаризация: версия снимка</text>
-  <text class="t" x="64" y="615">GET /api/inventory/{productId}: version и партии из одного снимка REPEATABLE READ; форма сохраняет stockVersion.</text>
-  <text class="s" x="64" y="633">При записи подсчёта и корректировке версия сверяется под блокировкой; устаревший снимок → 409 STALE_INVENTORY_COUNT.</text>
-
-  <text class="h2" x="36" y="676">Контексты развития. Полной реализации в коде нет. Пунктирная рамка означает отсутствие модуля.</text>
-
-  <rect class="boxD" x="36" y="690" width="318" height="118" rx="4"/>
-  <text class="ctx" x="52" y="714">Menu</text>
-  <text class="t" x="52" y="736">Полный контекст не реализован</text>
-  <text class="s" x="52" y="756">Есть GET /api/menu и seed блюд</text>
-  <text class="s" x="52" y="774">Рецептуры и доступность по складу не ведутся</text>
-
-  <rect class="boxD" x="370" y="690" width="318" height="118" rx="4"/>
-  <text class="ctx" x="386" y="714">Forecasting</text>
-  <text class="t" x="386" y="736">Не реализован</text>
-  <text class="s" x="386" y="756">Прогноз потребности отсутствует</text>
-  <text class="s" x="386" y="774">Черновик по прогнозу сервер не создаёт</text>
-
-  <rect class="boxD" x="704" y="690" width="318" height="118" rx="4"/>
-  <text class="ctx" x="720" y="714">Distribution</text>
-  <text class="t" x="720" y="736">Не реализован</text>
-  <text class="s" x="720" y="756">Внутренние заказы, резерв и перемещения</text>
-  <text class="s" x="720" y="774">в КП не входят. Демонстрация: один ресторан</text>
-
-  <rect class="boxD" x="1038" y="690" width="326" height="118" rx="4"/>
-  <text class="ctx" x="1054" y="714">Quality</text>
-  <text class="t" x="1054" y="736">Не реализован</text>
-  <text class="s" x="1054" y="756">Периодический контроль и блокировка партии</text>
-  <text class="s" x="1054" y="774">отсутствуют. Недоступность: срок и остаток</text>
-
-  <text class="s" x="36" y="834">Нет брокера, отдельных микросервисов контекстов, оплаты и автосписания ингредиентов по заказу посетителя.</text>
-  <text class="s" x="36" y="854">Orders не вызывает Inventory. Проверка поставки остаётся в Purchasing, отдельный Quality для этого не нужен.</text>
-  <text class="s" x="36" y="874">Источник схемы: фактический код ru.fastfood и docs/architecture.md, а не идеальная карта развития сети.</text>
-  <text class="s" x="36" y="894">Сплошная стрелка: связь, которая выполняется в текущем приложении. Пунктирная рамка: контекст развития или только данные.</text>
-  <text class="s" x="36" y="914">Связь критического запаса с закупкой проходит через менеджера: склад сообщает потребность, менеджер оформляет заказ поставщику.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="562" viewBox="0 0 1200 562" role="img" aria-labelledby="title desc">
+<title id="title">Карта предметных контекстов</title>
+<desc id="desc">Приёмка пополняет склад. Решение о закупке принимает менеджер. Выдача заказа обновляет аналитический отчёт.</desc>
+<defs><marker id="end" orient="auto" markerWidth="10" markerHeight="10" refX="8" refY="5"><path d="M1 1L8 5L1 9" fill="none" stroke="#426b60" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<g font-family="Arial, Helvetica, sans-serif">
+<rect width="1200" height="562" fill="#fff"/>
+<text x="22" y="38" font-size="30" font-weight="700" fill="#173c30" text-anchor="start">Поставка и складской учёт</text>
+<rect x="20" y="66" width="302" height="139" rx="14" fill="#e4f1e8" stroke="#77a186" stroke-width="2"/>
+<text x="171" y="111.02" font-size="28" font-weight="700" fill="#1b543c" text-anchor="middle" data-fit="284">Purchasing</text>
+<text x="171" y="144" font-size="25" font-weight="400" fill="#1a312d" text-anchor="middle" data-fit="284">Проверка и приёмка</text>
+<text x="171" y="178" font-size="25" font-weight="400" fill="#1a312d" text-anchor="middle" data-fit="284">всей поставки</text>
+<rect x="485" y="66" width="272" height="139" rx="14" fill="#e4f1e8" stroke="#77a186" stroke-width="2"/>
+<text x="621" y="111.02" font-size="28" font-weight="700" fill="#1b543c" text-anchor="middle" data-fit="254">Inventory</text>
+<text x="621" y="144" font-size="25" font-weight="400" fill="#1a312d" text-anchor="middle" data-fit="254">Приход партий</text>
+<text x="621" y="178" font-size="25" font-weight="400" fill="#1a312d" text-anchor="middle" data-fit="254">и расход по FEFO</text>
+<rect x="919" y="66" width="264" height="139" rx="14" fill="#f5f7f6" stroke="#a4b3ad" stroke-width="2"/>
+<text x="1051" y="111.02" font-size="28" font-weight="700" fill="#273e37" text-anchor="middle" data-fit="246">Менеджер</text>
+<text x="1051" y="144" font-size="25" font-weight="400" fill="#1a312d" text-anchor="middle" data-fit="246">Решение</text>
+<text x="1051" y="178" font-size="25" font-weight="400" fill="#1a312d" text-anchor="middle" data-fit="246">о новой закупке</text>
+<path d="M322 135H480" fill="none" stroke="#426b60" stroke-width="3" stroke-linejoin="round" marker-end="url(#end)"/>
+<path d="M757 135H914" fill="none" stroke="#426b60" stroke-width="3" stroke-linejoin="round" marker-end="url(#end)"/>
+<text x="402" y="105" font-size="23" font-weight="400" fill="#1b322b" text-anchor="middle">Принятые</text>
+<text x="402" y="166" font-size="23" font-weight="400" fill="#1b322b" text-anchor="middle">строки</text>
+<text x="836" y="105" font-size="23" font-weight="400" fill="#1b322b" text-anchor="middle">Сигнал</text>
+<text x="836" y="166" font-size="23" font-weight="400" fill="#1b322b" text-anchor="middle">дефицита</text>
+<text x="20" y="250" font-size="26" font-weight="400" fill="#203d32" text-anchor="start" data-fit="1160">Закупки передают строки через StockReceiptPort в общей транзакции со складом.</text>
+<path d="M20 284H1180" fill="none" stroke="#b3c9bf" stroke-width="2" stroke-linejoin="round"/>
+<text x="22" y="334" font-size="30" font-weight="700" fill="#173c30" text-anchor="start">Заказ посетителя и аналитика</text>
+<rect x="20" y="361" width="302" height="128" rx="14" fill="#e4f1e8" stroke="#77a186" stroke-width="2"/>
+<text x="171" y="400.52" font-size="28" font-weight="700" fill="#1b543c" text-anchor="middle" data-fit="284">Orders</text>
+<text x="171" y="433.5" font-size="25" font-weight="400" fill="#1a312d" text-anchor="middle" data-fit="284">Приготовление</text>
+<text x="171" y="467.5" font-size="25" font-weight="400" fill="#1a312d" text-anchor="middle" data-fit="284">и выдача заказа</text>
+<rect x="485" y="361" width="272" height="128" rx="14" fill="#f5f7f6" stroke="#a4b3ad" stroke-width="2"/>
+<text x="621" y="400.52" font-size="28" font-weight="700" fill="#273e37" text-anchor="middle" data-fit="254">PostgreSQL</text>
+<text x="621" y="433.5" font-size="25" font-weight="400" fill="#1a312d" text-anchor="middle" data-fit="254">Задание на</text>
+<text x="621" y="467.5" font-size="25" font-weight="400" fill="#1a312d" text-anchor="middle" data-fit="254">доставку факта</text>
+<rect x="919" y="361" width="264" height="128" rx="14" fill="#e7f1fc" stroke="#799ec4" stroke-width="2"/>
+<text x="1051" y="400.52" font-size="28" font-weight="700" fill="#214d79" text-anchor="middle" data-fit="246">Analytics</text>
+<text x="1051" y="433.5" font-size="25" font-weight="400" fill="#1a312d" text-anchor="middle" data-fit="246">Число и сумма</text>
+<text x="1051" y="467.5" font-size="25" font-weight="400" fill="#1a312d" text-anchor="middle" data-fit="246">выданных заказов</text>
+<path d="M322 425H480" fill="none" stroke="#426b60" stroke-width="3" stroke-linejoin="round" marker-end="url(#end)"/>
+<path d="M757 425H914" fill="none" stroke="#426b60" stroke-width="3" stroke-linejoin="round" marker-end="url(#end)"/>
+<text x="402" y="400" font-size="23" font-weight="400" fill="#1b322b" text-anchor="middle">Выдача</text>
+<text x="837" y="400" font-size="23" font-weight="400" fill="#1b322b" text-anchor="middle">Доставка</text>
+<text x="22" y="539" font-size="25" font-weight="400" fill="#203d32" text-anchor="start" data-fit="1160">Готовность блюда и расход ингредиентов регистрируются отдельными командами.</text>
+</g>
 </svg>

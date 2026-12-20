@@ -1,131 +1,48 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="860" viewBox="0 0 1400 860" role="img" aria-labelledby="title desc">
-  <title id="title">Поток обновления аналитики FastFood Network</title>
-  <desc id="desc">Выдача заказа и строка outbox фиксируются в одной транзакции PostgreSQL. Доставщик обрабатывает NEW и FAILED; отдельное задание обрабатывает сверку RECHECK и VERIFY. Сверка запускается вручную, а её сохранённый курсор позволяет продолжить обход после сбоя. Перед вставкой выполняется поиск факта; повторный учёт в отчёте предотвращает чтение FINAL по order_id. Отказ ClickHouse не отменяет выдачу. Пять секунд — целевая задержка, не гарантия.</desc>
-  <defs>
-    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
-      <path d="M 0 1.2 L 9 5 L 0 8.8 Z" fill="#1a365d"/>
-    </marker>
-    <marker id="arrWarn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
-      <path d="M 0 1.2 L 9 5 L 0 8.8 Z" fill="#9c4221"/>
-    </marker>
-    <style type="text/css"><![CDATA[
-      .bg { fill: #f4f6f8; }
-      .h1 { font-family: "DejaVu Sans", "Liberation Sans", sans-serif; font-size: 22px; font-weight: 700; fill: #1a202c; }
-      .h2 { font-family: "DejaVu Sans", "Liberation Sans", sans-serif; font-size: 13px; fill: #2d3748; }
-      .ctx { font-family: "DejaVu Sans", "Liberation Sans", sans-serif; font-size: 14px; font-weight: 700; fill: #1a202c; }
-      .t { font-family: "DejaVu Sans", "Liberation Sans", sans-serif; font-size: 12.5px; fill: #1a202c; }
-      .s { font-family: "DejaVu Sans", "Liberation Sans", sans-serif; font-size: 11.5px; fill: #2d3748; }
-      .lbl { font-family: "DejaVu Sans", "Liberation Sans", sans-serif; font-size: 11.5px; fill: #1a365d; }
-      .step { fill: #ffffff; stroke: #2b4c7e; stroke-width: 1.4; }
-      .tx { fill: #e8f1fb; stroke: #2b4c7e; stroke-width: 1.6; }
-      .ok { fill: #e7f4ec; stroke: #276749; stroke-width: 1.4; }
-      .ch { fill: #eef0fb; stroke: #3c366b; stroke-width: 1.4; }
-      .warn { fill: #fff5f0; stroke: #9c4221; stroke-width: 1.4; }
-      .note { fill: #fff8e8; stroke: #975a16; stroke-width: 1.3; }
-      .line { fill: none; stroke: #1a365d; stroke-width: 1.6; }
-      .warnline { fill: none; stroke: #9c4221; stroke-width: 1.5; }
-    ]]></style>
-  </defs>
-
-  <rect class="bg" x="0" y="0" width="1400" height="860"/>
-  <text class="h1" x="36" y="36">Обновление аналитики после выдачи заказа</text>
-  <text class="h2" x="36" y="58">Transactional outbox внутри того же процесса. Брокера нет. ClickHouse не входит в транзакцию выдачи.</text>
-
-  <rect class="step" x="36" y="78" width="250" height="112" rx="4"/>
-  <text class="ctx" x="52" y="104">1. Команда выдачи</text>
-  <text class="t" x="52" y="128">POST /api/orders/{id}/complete</text>
-  <text class="s" x="52" y="150">Только статус READY</text>
-  <text class="s" x="52" y="170">OrderCommandHandler.complete</text>
-
-  <path class="line" d="M 286 128 L 326 128" marker-end="url(#arr)"/>
-
-  <rect class="tx" x="330" y="78" width="520" height="168" rx="4"/>
-  <text class="ctx" x="346" y="104">2. Одна транзакция PostgreSQL</text>
-  <text class="t" x="346" y="128">customer_order: READY → COMPLETED</text>
-  <text class="t" x="346" y="148">пишутся completed_at и сумма</text>
-  <text class="t" x="346" y="168">CompletedOrderSink.publish пишет</text>
-  <text class="t" x="346" y="188">analytics_outbox: NEW, уникальный order_id</text>
-  <text class="s" x="346" y="212">Повтор complete второй строки outbox не создаёт</text>
-  <text class="s" x="346" y="230">Если запись outbox не удалась, выдача откатывается</text>
-
-  <path class="line" d="M 850 128 L 890 128" marker-end="url(#arr)"/>
-  <text class="lbl" x="870" y="118" text-anchor="middle">commit</text>
-
-  <rect class="ok" x="894" y="78" width="470" height="176" rx="4"/>
-  <text class="ctx" x="910" y="104">3. Выдача уже сохранена</text>
-  <text class="t" x="910" y="128">Операционный статус COMPLETED</text>
-  <text class="t" x="910" y="148">не зависит от доступности ClickHouse</text>
-  <text class="s" x="910" y="172">История заказов читает PostgreSQL</text>
-  <text class="s" x="910" y="192">и ClickHouse не использует</text>
-  <text class="s" x="910" y="216">Отменённый заказ в outbox</text>
-  <text class="s" x="910" y="234">и в отчёт не попадает</text>
-
-  <path class="line" d="M 1129 254 L 1129 266 L 251 266 L 251 278" marker-end="url(#arr)"/>
-
-  <rect class="step" x="36" y="282" width="430" height="198" rx="4"/>
-  <text class="ctx" x="52" y="308">4. Периодический worker</text>
-  <text class="t" x="52" y="332">Два задания, пауза около 1 с</text>
-  <text class="t" x="52" y="352">AnalyticsOutboxWorker</text>
-  <text class="s" x="52" y="376">Доставка: NEW / FAILED, до 50 за цикл</text>
-  <text class="s" x="52" y="394">Сверка: RECHECK / VERIFY, до 50 за цикл</text>
-  <text class="s" x="52" y="416">Раздельные блокировки внутри процесса</text>
-  <text class="s" x="52" y="434">SENT не проверяются без запуска сверки</text>
-  <text class="s" x="52" y="456">При недоступном ClickHouse доставка</text>
-  <text class="s" x="52" y="474">пропускается; выдача сохранена</text>
-
-  <path class="line" d="M 466 376 L 506 376" marker-end="url(#arr)"/>
-
-  <rect class="ch" x="510" y="282" width="430" height="198" rx="4"/>
-  <text class="ctx" x="526" y="308">5. Доставка факта</text>
-  <text class="t" x="526" y="332">Поиск факта по order_id в ClickHouse</text>
-  <text class="t" x="526" y="352">Если нет → INSERT; затем SENT</text>
-  <text class="s" x="526" y="376">Ошибка поиска или вставки: FAILED</text>
-  <text class="s" x="526" y="394">или VERIFY при сверке, attempts + 1</text>
-  <text class="s" x="526" y="416">Повторная попытка — позже</text>
-  <text class="s" x="526" y="434">Повторная вставка возможна при сбое</text>
-  <text class="s" x="526" y="456">Exactly-once доставки нет;</text>
-  <text class="s" x="526" y="474">дедупликация действует при чтении</text>
-
-  <path class="line" d="M 940 376 L 980 376" marker-end="url(#arr)"/>
-
-  <rect class="ch" x="984" y="282" width="380" height="198" rx="4"/>
-  <text class="ctx" x="1000" y="308">6. Чтение отчёта</text>
-  <text class="t" x="1000" y="332">GET /api/analytics/completed-orders</text>
-  <text class="t" x="1000" y="352">AnalyticsQueryHandler</text>
-  <text class="s" x="1000" y="376">только ClickHouse,</text>
-  <text class="s" x="1000" y="394">FROM completed_order_fact FINAL</text>
-  <text class="s" x="1000" y="416">один order_id учитывается один раз</text>
-  <text class="s" x="1000" y="434">подпись: сумма выданных заказов</text>
-  <text class="s" x="1000" y="456">поле revenue всегда false</text>
-  <text class="s" x="1000" y="474">если CH недоступен: 503</text>
-
-  <rect class="warn" x="36" y="494" width="640" height="176" rx="4"/>
-  <text class="ctx" x="52" y="520">Отказ ClickHouse не отменяет выдачу</text>
-  <text class="t" x="52" y="544">Команда complete завершается успешно</text>
-  <text class="t" x="52" y="564">PostgreSQL хранит COMPLETED и outbox</text>
-  <text class="s" x="52" y="588">Отчёт в этот момент может ответить 503</text>
-  <text class="s" x="52" y="608">GET /api/analytics/sync остаётся 200 и показывает pending</text>
-  <text class="s" x="52" y="632">После возврата ClickHouse worker догоняет NEW и FAILED</text>
-  <text class="s" x="52" y="650">Повтор неизменного факта не увеличивает число и сумму второй раз</text>
-
-  <rect class="note" x="700" y="494" width="664" height="176" rx="4"/>
-  <text class="ctx" x="716" y="520">Запуск и продолжение сверки</text>
-  <text class="t" x="716" y="544">POST /api/analytics/sync/retry</text>
-  <text class="t" x="716" y="564">или кнопка повторной доставки</text>
-  <text class="s" x="716" y="588">PostgreSQL: active, верхняя граница ID и курсор</text>
-  <text class="s" x="716" y="608">До 50 COMPLETED за цикл; SENT и отсутствующие строки → RECHECK</text>
-  <text class="s" x="716" y="632">Постановка строки и продвижение курсора — одна транзакция</text>
-  <text class="s" x="716" y="650">После сбоя worker продолжает обход с сохранённого курсора</text>
-
-  <path class="warnline" d="M 356 480 L 356 494" marker-end="url(#arrWarn)"/>
-  <path class="line" d="M 725 494 L 725 480" marker-end="url(#arr)"/>
-
-  <rect class="note" x="36" y="682" width="1328" height="150" rx="4"/>
-  <text class="ctx" x="52" y="708">Что схема фиксирует отдельно</text>
-  <text class="t" x="52" y="732">Аналитическая сумма — сумма выданных заказов, не выручка. Оплата в модели не ведётся.</text>
-  <text class="t" x="52" y="754">Целевая задержка 5 секунд при доступных приложении, планировщике и обеих СУБД — не гарантия и не SLA.</text>
-  <text class="s" x="52" y="778">В статусе синхронизации targetLagSeconds = 5 и lagGuarantee = false.</text>
-  <text class="s" x="52" y="798">Итоговая согласованность: отчёт может отставать от выдачи, пока факт не доставлен.</text>
-  <text class="s" x="52" y="818">Источник: OrderCommandHandler, OutboxCompletedOrderSink, AnalyticsOutboxWorker, AnalyticsSyncHandler, ClickHouseCompletedOrderFactStore.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="683" viewBox="0 0 1200 683" role="img" aria-labelledby="title desc">
+<title id="title">Выдача и доставка факта в ClickHouse</title>
+<desc id="desc">Транзакция статуса заказа и задания предшествует фоновой доставке. Остановка ClickHouse не отменяет выдачу.</desc>
+<defs><marker id="end" orient="auto" markerWidth="10" markerHeight="10" refX="8" refY="5"><path d="M1 1L8 5L1 9" fill="none" stroke="#426b60" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<g font-family="Arial, Helvetica, sans-serif">
+<rect width="1200" height="683" fill="#fff"/>
+<text x="18" y="39" font-size="30" font-weight="700" fill="#173c30" text-anchor="start">Выдача заказа</text>
+<rect x="16" y="68" width="337" height="136" rx="14" fill="#e4f1e8" stroke="#77a186" stroke-width="2"/>
+<text x="184.5" y="110.84" font-size="26" font-weight="700" fill="#1b543c" text-anchor="middle" data-fit="319">OrderCommandPort</text>
+<text x="184.5" y="144.5" font-size="25" font-weight="400" fill="#1a312d" text-anchor="middle" data-fit="319">Метод complete</text>
+<text x="184.5" y="178.5" font-size="25" font-weight="400" fill="#1a312d" text-anchor="middle" data-fit="319">Заказ готов (READY)</text>
+<rect x="438" y="68" width="360" height="136" rx="14" fill="#e4f1e8" stroke="#77a186" stroke-width="2"/>
+<text x="618" y="111.52" font-size="28" font-weight="700" fill="#1b543c" text-anchor="middle" data-fit="342">PostgreSQL</text>
+<text x="618" y="144.84" font-size="26" font-weight="400" fill="#1a312d" text-anchor="middle" data-fit="342">Заказ COMPLETED</text>
+<text x="618" y="178.84" font-size="26" font-weight="400" fill="#1a312d" text-anchor="middle" data-fit="342">Задание NEW</text>
+<rect x="881" y="68" width="303" height="136" rx="14" fill="#fff1df" stroke="#d4a266" stroke-width="2"/>
+<text x="1032.5" y="110.84" font-size="26" font-weight="700" fill="#774014" text-anchor="middle" data-fit="285">Ошибка записи</text>
+<text x="1032.5" y="144.16" font-size="24" font-weight="400" fill="#1a312d" text-anchor="middle" data-fit="285">Откат выдачи</text>
+<text x="1032.5" y="178.16" font-size="24" font-weight="400" fill="#1a312d" text-anchor="middle" data-fit="285">Заказ остаётся READY</text>
+<path d="M353 136H431" fill="none" stroke="#426b60" stroke-width="3" stroke-linejoin="round" marker-end="url(#end)"/>
+<path d="M798 136H874" fill="none" stroke="#426b60" stroke-width="3" stroke-linejoin="round" marker-end="url(#end)"/>
+<path d="M618 204V279" fill="none" stroke="#426b60" stroke-width="3" stroke-linejoin="round" marker-end="url(#end)"/>
+<text x="648" y="248" font-size="24" font-weight="400" fill="#1c4534" text-anchor="start">Транзакция завершена</text>
+<rect x="16" y="287" width="337" height="139" rx="14" fill="#fff1df" stroke="#d4a266" stroke-width="2"/>
+<text x="184.5" y="331" font-size="25" font-weight="700" fill="#774014" text-anchor="middle" data-fit="319">ClickHouse недоступен</text>
+<text x="184.5" y="364.66" font-size="24" font-weight="400" fill="#1a312d" text-anchor="middle" data-fit="319">Задание сохраняется</text>
+<text x="184.5" y="398.66" font-size="24" font-weight="400" fill="#1a312d" text-anchor="middle" data-fit="319">до следующей попытки</text>
+<rect x="438" y="287" width="360" height="139" rx="14" fill="#e7f1fc" stroke="#799ec4" stroke-width="2"/>
+<text x="618" y="331.34" font-size="26" font-weight="700" fill="#214d79" text-anchor="middle" data-fit="342">AnalyticsSyncPort</text>
+<text x="618" y="365" font-size="25" font-weight="400" fill="#1a312d" text-anchor="middle" data-fit="342">Поиск факта по order_id</text>
+<text x="618" y="399" font-size="25" font-weight="400" fill="#1a312d" text-anchor="middle" data-fit="342">и запись при отсутствии</text>
+<rect x="881" y="287" width="303" height="139" rx="14" fill="#e7f1fc" stroke="#799ec4" stroke-width="2"/>
+<text x="1032.5" y="332.02" font-size="28" font-weight="700" fill="#214d79" text-anchor="middle" data-fit="285">ClickHouse</text>
+<text x="1032.5" y="364.66" font-size="24" font-weight="400" fill="#1a312d" text-anchor="middle" data-fit="285">Таблица</text>
+<text x="1032.5" y="398.66" font-size="24" font-weight="400" fill="#1a312d" text-anchor="middle" data-fit="285">completed_order_fact</text>
+<path d="M438 356H360" fill="none" stroke="#426b60" stroke-width="3" stroke-linejoin="round" marker-end="url(#end)"/>
+<path d="M798 356H874" fill="none" stroke="#426b60" stroke-width="3" stroke-linejoin="round" marker-end="url(#end)"/>
+<path d="M185 426V476H530V433" fill="none" stroke="#426b60" stroke-width="3" stroke-linejoin="round" marker-end="url(#end)"/>
+<text x="350" y="511" font-size="24" font-weight="400" fill="#1b322b" text-anchor="middle">Повторная попытка</text>
+<path d="M1031 426V538" fill="none" stroke="#426b60" stroke-width="3" stroke-linejoin="round" marker-end="url(#end)"/>
+<rect x="881" y="545" width="303" height="115" rx="14" fill="#e7f1fc" stroke="#799ec4" stroke-width="2"/>
+<text x="1032.5" y="594" font-size="25" font-weight="700" fill="#214d79" text-anchor="middle" data-fit="285">AnalyticsQueryPort</text>
+<text x="1032.5" y="628" font-size="25" font-weight="400" fill="#1a312d" text-anchor="middle" data-fit="285">Итоги с FINAL</text>
+<text x="17" y="580" font-size="26" font-weight="400" fill="#203d32" text-anchor="start" data-fit="826">После успешной доставки задание получает статус SENT.</text>
+<text x="17" y="623" font-size="26" font-weight="400" fill="#203d32" text-anchor="start" data-fit="826">Ручная сверка восстанавливает пропущенные факты.</text>
+</g>
 </svg>

@@ -4,7 +4,15 @@
 
 Контексты Purchasing, Inventory и Orders живут внутри того же процесса. Отдельных прикладных микросервисов, брокера и внешнего сервиса поставщика нет. Docker Compose поднимает только PostgreSQL и ClickHouse.
 
-Учебная защита опирается на обе базы. Запасной preview на встроенной H2 требованиям защиты не отвечает.
+Для демонстрации нужны обе базы. При запуске с H2 часть интеграций отключена.
+
+## Как устроен проект
+
+В [описании архитектуры](docs/architecture.md) приведены девять входных портов четырёх модулей, их реализации и ход выдачи заказа вплоть до записи в PostgreSQL.
+
+- [Связи закупок, склада, заказов и аналитики](docs/diagrams/context-map.svg)
+- [Входные адаптеры, порты и запись заказа](docs/diagrams/architecture.svg)
+- [Выдача заказа, доставка в ClickHouse и восстановление после сбоя](docs/diagrams/analytics-flow.svg)
 
 ## Что нужно на машине студента
 
@@ -117,7 +125,24 @@ Java-процесс останавливается через `Ctrl+C` в тер
 ./mvnw test
 ```
 
-Набор покрывает правила склада, закупок, заказов, нормализацию URL и отказ ClickHouse без подстановки данных. Интеграционные проверки PostgreSQL и ClickHouse на Docker в этой инструкции заранее выполненными не объявляются: их запускает студент на своей машине после учебного старта.
+Без настроек внешних СУБД Maven пропускает часть интеграционных проверок. Для проверки с PostgreSQL и ClickHouse нужны отдельные тестовые хранилища. Тесты создают схемы и таблицы, записывают и удаляют данные. Не указывайте рабочую базу.
+
+1. Подготовьте пустую базу PostgreSQL, например `fastfood_test`. Пользователю нужны права на создание схем. Для ClickHouse нужны права на создание временной базы и таблиц.
+2. Задайте переменные `FASTFOOD_TEST_POSTGRES_URL`, `FASTFOOD_TEST_POSTGRES_USER`, `FASTFOOD_TEST_POSTGRES_PASSWORD` и аналогичные `FASTFOOD_TEST_CLICKHOUSE_URL`, `FASTFOOD_TEST_CLICKHOUSE_USER`, `FASTFOOD_TEST_CLICKHOUSE_PASSWORD`. Оба URL должны быть в формате JDBC.
+3. Выполните `./mvnw -B -ntp test` без общего профиля `postgres` и без флага `INVENTORY_POSTGRES_TESTS`. Две проверки складского снимка запускаются отдельно.
+
+Для этих двух проверок выполните в Bash команду ниже. Она передаёт параметры PostgreSQL только этому запуску. В Windows без Bash можно задать те же переменные в отдельном терминале и вызвать `mvnw.cmd`.
+
+```bash
+SPRING_PROFILES_ACTIVE=postgres \
+INVENTORY_POSTGRES_TESTS=true \
+JDBC_URL="${FASTFOOD_TEST_POSTGRES_URL:?}" \
+DB_USER="${FASTFOOD_TEST_POSTGRES_USER:?}" \
+DB_PASSWORD="${FASTFOOD_TEST_POSTGRES_PASSWORD:?}" \
+./mvnw -B -ntp -Dtest=InventorySnapshotPostgresIntegrationTest test
+```
+
+Сценарии `SupplyAcceptRollbackTest` и `OrderCompleteRollbackTest` проверяют откат транзакции при ошибке порта. `ClickHouseOutageRecoveryIntegrationTest` проверяет доставку и сверку при управляемом отказе адаптера. `InventorySnapshotPostgresIntegrationTest` воспроизводит параллельный расход во время работы со складским снимком.
 
 ## Допущения запуска
 
@@ -128,5 +153,3 @@ Java-процесс останавливается через `Ctrl+C` в тер
 - пороги критического запаса заданы демонстрационными данными seed
 - поставщик имитируется внутри того же Java-процесса
 - хранение комментария ответа поставщика — уточнение интерфейса, отдельно не предписанное PDF
-
-Краткое описание выбранной архитектуры: [docs/architecture.md](docs/architecture.md).
