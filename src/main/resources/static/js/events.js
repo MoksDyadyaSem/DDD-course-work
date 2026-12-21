@@ -102,12 +102,8 @@
       input.type = "date";
       input.dataset.field = "expiryDate";
       if (line.expiryDate) input.value = line.expiryDate;
-      var hint = document.createElement("span");
-      hint.className = "field-hint";
-      hint.textContent = "Выберите дату в календаре";
       row.appendChild(label);
       row.appendChild(input);
-      row.appendChild(hint);
       host.appendChild(row);
     });
   }

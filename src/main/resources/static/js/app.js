@@ -181,8 +181,7 @@
         var title = typeof successTitle === "function" ? successTitle(payload) : successTitle;
         state.notice = {
           kind: "ok",
-          title: title || "Команда выполнена",
-          message: "Сервер вернул актуальное состояние."
+          title: title || "Команда выполнена"
         };
         paint();
         return payload;
@@ -233,14 +232,12 @@
           } else if (before.pendingCount > 0 || before.failedCount > 0 || sent > before.sentCount) {
             state.notice = {
               kind: "ok",
-              title: "Повторная доставка выполнена",
-              message: "Ожидающих событий нет."
+              title: "Повторная доставка выполнена"
             };
           } else {
             state.notice = {
               kind: "ok",
-              title: "Нет ожидающих событий",
-              message: "Очередь доставки пуста."
+              title: "Нет ожидающих событий"
             };
           }
           paint();

@@ -53,10 +53,12 @@
     box.className = "state-panel";
     var strong = document.createElement("strong");
     strong.textContent = title;
-    var p = document.createElement("p");
-    p.textContent = message;
     box.appendChild(strong);
-    box.appendChild(p);
+    if (message) {
+      var p = document.createElement("p");
+      p.textContent = message;
+      box.appendChild(p);
+    }
     return box;
   }
 
@@ -140,7 +142,7 @@
   }
 
   function sectionState(state, key) {
-    if (state.connection === "loading") return { title: "Данные загружаются", message: "Список появится после ответа сервера." };
+    if (state.connection === "loading") return { title: "Данные загружаются" };
     if (state.errors[key]) return { title: "Не удалось загрузить", message: state.errors[key] };
     if (state.connection !== "ok") return { title: "Не удалось подключиться", message: state.lastError || "Сервер не вернул данные." };
     return null;
@@ -174,12 +176,12 @@
     var chip = $("conn-chip");
     var banner = $("status-banner");
     banner.hidden = false;
+    setText("status-text", "");
     if (state.connection === "loading") {
       chip.dataset.state = "loading";
       setText("conn-label", "Данные загружаются");
       banner.dataset.kind = "loading";
       setText("status-title", "Данные загружаются");
-      setText("status-text", "Операционные сведения запрашиваются у сервера приложения.");
     } else if (state.connection === "ok") {
       var sync = state.sync || {};
       var pending = Number(sync.pendingCount || 0);
@@ -190,22 +192,20 @@
         setText("conn-label", "ClickHouse недоступен");
         banner.dataset.kind = "sync";
         setText("status-title", "Аналитика ClickHouse недоступна");
-        setText("status-text", "Операционные данные доступны. Очередь: ожидают " + pending + ", ошибки " + failed + ".");
+        setText("status-text", "В очереди: " + pending + ". Ошибок: " + failed + ".");
       } else if (pending > 0) {
         setText("conn-label", "Ожидают отправки: " + pending);
         banner.dataset.kind = "sync";
         setText("status-title", "Ожидают отправки: " + pending);
-        setText("status-text", "Выдача сохранена. Отчёт ClickHouse догоняет очередь.");
       } else if (failed > 0) {
         setText("conn-label", "Ошибки доставки: " + failed);
         banner.dataset.kind = "sync";
         setText("status-title", "Есть ошибки доставки аналитики");
-        setText("status-text", "Ошибок: " + failed + ". Можно повторить доставку.");
+        setText("status-text", "Ошибок: " + failed + ".");
       } else {
         setText("conn-label", "Сервер доступен");
         banner.dataset.kind = "ok";
         setText("status-title", "Данные получены");
-        setText("status-text", "Показаны сведения сервера приложения.");
         banner.hidden = true;
       }
     } else {
@@ -219,7 +219,7 @@
       banner.hidden = false;
       banner.dataset.kind = state.notice.kind || "error";
       setText("status-title", state.notice.title);
-      setText("status-text", state.notice.message);
+      setText("status-text", state.notice.message || "");
     }
   }
 
@@ -231,8 +231,6 @@
     var ready = state.connection === "ok";
     setEnabled("[data-action='open-supply-create'], [data-action='open-consume'], [data-action='writeoff'], [data-action='open-count'], [data-action='open-adjust'], [data-action='manager-supply'], [data-action='create-order'], #sync-retry", ready);
     setEnabled("#analytics-submit", ready && !state.analyticsLoading);
-    setText("purchasing-action-hint", ready ? "Команды уходят на сервер. Успех только после ответа API." : "Действия недоступны, пока нет данных сервера.");
-    setText("inventory-action-hint", ready ? "Складские команды выполняет сервер, включая FEFO." : "Складские операции недоступны, пока нет данных сервера.");
   }
 
   function renderSync(state) {
@@ -318,7 +316,7 @@
     if (batchWait) batchHost.appendChild(panel(batchWait.title, batchWait.message));
     else {
       var batches = liveBatches(state.data.inventory);
-      if (!batches.length) batchHost.appendChild(panel("Партий нет", "Сервер вернул пустой складской список."));
+      if (!batches.length) batchHost.appendChild(panel("Партий нет"));
       else batchHost.appendChild(table(["Продукт", "Остаток", "Срок"], batches.map(function (row) {
         return [row.name, row.quantity, dateCell(row.expiryDate)];
       })));
@@ -330,7 +328,7 @@
     if (state.overviewAnalyticsError) {
       analyticsHost.appendChild(panel("Отчёт недоступен", state.overviewAnalyticsError));
     } else if (!state.overviewAnalytics) {
-      analyticsHost.appendChild(panel(state.connection === "loading" ? "Данные загружаются" : "Отчёт не получен", "Количество и сумма выданных заказов появятся после ответа ClickHouse."));
+      analyticsHost.appendChild(panel(state.connection === "loading" ? "Данные загружаются" : "Отчёт не получен"));
     } else {
       var box = document.createElement("div");
       var p1 = document.createElement("p");
@@ -352,7 +350,7 @@
       return;
     }
     if (!list.length) {
-      host.appendChild(panel(emptyTitle, "Сервер вернул пустой список."));
+      host.appendChild(panel(emptyTitle));
       return;
     }
     host.appendChild(table(headers, list.map(function (item) {
@@ -400,7 +398,7 @@
     }
     var supplies = state.data.supplies || [];
     if (!supplies.length) {
-      host.appendChild(panel("Закупок нет", "Создайте черновик после решения менеджера."));
+      host.appendChild(panel("Закупок нет"));
       return;
     }
     supplies.forEach(function (item) {
@@ -412,7 +410,6 @@
       var orderStatus = document.createElement("p");
       orderStatus.textContent = "Заказ поставщику: " + statusLabel(item.status).toLowerCase();
       card.appendChild(orderStatus);
-      card.appendChild(badge(item.status));
       if (item.responseComment) {
         var responseComment = document.createElement("p");
         responseComment.className = "response-comment";
@@ -423,19 +420,14 @@
         var d = document.createElement("p");
         d.textContent = "Поставка: " + statusLabel(item.delivery.status).toLowerCase();
         card.appendChild(d);
-        if (item.delivery.status === "ACCEPTED") {
-          var note = document.createElement("p");
-          note.className = "repeat-note";
-          note.textContent = "Повторная приёмка не изменит остаток.";
-          card.appendChild(note);
-        }
       }
       (item.lines || []).forEach(function (line) {
         var p = document.createElement("p");
-        p.textContent = text(line.productName) + " — " + text(line.quantity) + " " + text(line.unit, "");
+        p.textContent = text(line.productName) + " - " + text(line.quantity) + " " + text(line.unit, "");
         card.appendChild(p);
       });
-      card.appendChild(supplyActions(item, state.connection === "ok"));
+      var actions = supplyActions(item, state.connection === "ok");
+      if (actions.childElementCount) card.appendChild(actions);
       host.appendChild(card);
     });
   }
@@ -447,7 +439,7 @@
     clear(criticalHost);
     var wait = sectionState(state, "inventory");
     if (wait) stockHost.appendChild(panel(wait.title, wait.message));
-    else if (!(state.data.inventory || []).length) stockHost.appendChild(panel("Запасов нет", "Сервер вернул пустой склад."));
+    else if (!(state.data.inventory || []).length) stockHost.appendChild(panel("Запасов нет"));
     else {
       var rows = [];
       state.data.inventory.forEach(function (item) {
@@ -469,7 +461,7 @@
 
     var needWait = sectionState(state, "needs");
     if (needWait) criticalHost.appendChild(panel(needWait.title, needWait.message));
-    else if (!(state.data.needs || []).length) criticalHost.appendChild(panel("Критических остатков нет", "Сервер не сообщил о позициях ниже порога."));
+    else if (!(state.data.needs || []).length) criticalHost.appendChild(panel("Критических остатков нет"));
     else {
       state.data.needs.forEach(function (item) {
         var row = document.createElement("div");
@@ -505,24 +497,8 @@
       box.appendChild(button("Начать приготовление", "start-order", { id: order.id }, enabled));
       box.appendChild(button("Отменить", "cancel-order", { id: order.id }, enabled));
     }
-    if (order.status === "COOKING") {
-      var cookingNote = document.createElement("p");
-      cookingNote.className = "card-note";
-      cookingNote.textContent = "Отмена недоступна: приготовление уже начато.";
-      box.appendChild(cookingNote);
-    }
     if (order.status === "READY") {
       box.appendChild(button("Выдать", "complete-order", { id: order.id }, enabled));
-      var readyNote = document.createElement("p");
-      readyNote.className = "card-note";
-      readyNote.textContent = "Отмена недоступна: заказ уже готов к выдаче.";
-      box.appendChild(readyNote);
-    }
-    if (order.status === "COMPLETED") {
-      var doneNote = document.createElement("p");
-      doneNote.className = "card-note";
-      doneNote.textContent = "Заказ выдан, отмена недоступна.";
-      box.appendChild(doneNote);
     }
     return box;
   }
@@ -591,7 +567,8 @@
     total.className = "order-total";
     total.textContent = "Сумма заказа: " + numbers.format(order.totalAmount) + " ₽";
     details.appendChild(total);
-    details.appendChild(orderActions(order, enabled));
+    var actions = orderActions(order, enabled);
+    if (actions.childElementCount) details.appendChild(actions);
     row.appendChild(details);
     return row;
   }
@@ -604,7 +581,7 @@
     if (wait || !orders.length) {
       var message = document.createElement("p");
       message.className = "order-empty";
-      message.textContent = wait ? wait.title + ". " + wait.message : emptyText;
+      message.textContent = wait ? [wait.title, wait.message].filter(Boolean).join(". ") : emptyText;
       host.appendChild(message);
       return;
     }
@@ -637,21 +614,19 @@
     $("analytics-result").hidden = !showReport;
 
     status.dataset.kind = error ? "error" : "info";
+    status.textContent = "";
     if (state.analyticsLoading) {
       status.textContent = "Запрашивается отчёт.";
     } else if (state.analyticsError) {
-      status.textContent = state.analyticsErrorTitle + ". " + state.analyticsError;
+      status.textContent = unavailable ? "ClickHouse недоступен." : state.analyticsErrorTitle + ". " + state.analyticsError;
     } else if (state.connection === "error") {
       status.textContent = "Связь с сервером недоступна.";
     } else if (unavailable) {
-      status.textContent = "ClickHouse недоступен. Запросите отчёт после восстановления.";
+      status.textContent = "ClickHouse недоступен.";
     } else if (showReport) {
       setText("analytics-count", numbers.format(stats.completedOrderCount));
       setText("analytics-amount", numbers.format(stats.completedOrdersAmount) + " ₽");
       setText("analytics-amount-caption", text(stats.amountCaption, "Сумма выданных заказов"));
-      status.textContent = "Период с " + formatDateRu(stats.from) + " по " + formatDateRu(stats.to) + " включительно.";
-    } else {
-      status.textContent = "Выберите период и запросите отчёт.";
     }
   }
 
